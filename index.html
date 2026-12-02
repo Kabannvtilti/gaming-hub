@@ -437,10 +437,11 @@
           Знання спільноти
         </h2>
         <section id="wiki-recommendations" aria-labelledby="wiki-recommendations-title"
-          class="mb-6 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-8" hidden>
+          class="mb-6 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-8">
           <h3 id="wiki-recommendations-title" class="mb-2 text-xl font-bold">Що почитати у Wiki?</h3>
           <p class="mb-5 text-muted">Обери гру й тему, щоб знайти статті Gaming Hub.</p>
-          <div class="grid min-w-0 gap-6 md:grid-cols-2">
+          <noscript><p class="text-muted">Статті доступні в картках нижче.</p></noscript>
+          <div data-wiki-controls class="grid min-w-0 gap-6 md:grid-cols-2" hidden>
             <div class="min-w-0 space-y-4">
               <div>
                 <label for="wiki-game" class="mb-1 block font-semibold">Гра</label>

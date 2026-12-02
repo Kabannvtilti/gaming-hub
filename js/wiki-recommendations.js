@@ -42,7 +42,7 @@ function mountWikiRecommendations(root) {
   game.addEventListener('change', update);
   topic.addEventListener('change', update);
   update();
-  root.hidden = false;
+  root.querySelector('[data-wiki-controls]').hidden = false;
 }
 
 if (typeof document !== 'undefined') {
