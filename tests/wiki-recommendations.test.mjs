@@ -1,29 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {recommendArticles} from '../js/wiki-recommendations.js';
+import {recommendArticles, wikiArticles} from '../js/wiki-recommendations.js';
 
-const communication = {game: 'all', topic: 'team'};
-const coOp = {game: 'all', topic: 'coop'};
-const cs2 = {game: 'cs2', topic: 'team'};
-const minecraft = {game: 'minecraft', topic: 'survival'};
-const articles = [communication, coOp, cs2, minecraft];
-
-test('prefers an article for the selected game over general articles', () => {
-  assert.deepEqual(recommendArticles(articles, 'cs2', 'team'), [cs2, communication]);
+test('combines the game and topic filters', () => {
+  const matches = recommendArticles(wikiArticles, 'minecraft', 'survival');
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].url, 'https://minecraft.wiki/w/Survival');
 });
 
-test('filters articles by topic across all games', () => {
-  assert.deepEqual(recommendArticles(articles, 'any', 'survival'), [minecraft]);
+test('supports a game with multiple topics', () => {
+  assert.deepEqual(recommendArticles(wikiArticles, 'minecraft', 'any').map(article => article.topic), ['coop', 'survival']);
 });
 
-test('includes general material when the selected game has no article on the topic', () => {
-  assert.deepEqual(recommendArticles(articles, 'minecraft', 'coop'), [coOp]);
+test('includes different games when the game filter is cleared', () => {
+  assert.deepEqual(recommendArticles(wikiArticles, 'any', 'survival').map(article => article.game), ['minecraft', 'apex']);
 });
 
-test('never substitutes articles on another game or topic', () => {
-  assert.deepEqual(recommendArticles(articles, 'cs2', 'survival'), []);
+test('does not substitute articles from another game or topic', () => {
+  assert.deepEqual(recommendArticles(wikiArticles, 'cs2', 'survival'), []);
 });
 
-test('returns the full catalog in display order with both filters cleared', () => {
-  assert.deepEqual(recommendArticles(articles, 'any', 'any'), articles);
+test('serves the full list of HTTPS sources with descriptions when both filters are cleared', () => {
+  const matches = recommendArticles(wikiArticles, 'any', 'any');
+  assert.equal(matches.length, 6);
+  for (const article of matches) {
+    assert.equal(new URL(article.url).protocol, 'https:');
+    assert.ok(article.summary && article.source);
+  }
+  assert.equal(new URL(matches[0].url).hostname, 'counterstrike.fandom.com');
 });

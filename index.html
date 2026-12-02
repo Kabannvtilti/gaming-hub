@@ -439,10 +439,9 @@
         <section id="wiki-recommendations" aria-labelledby="wiki-recommendations-title"
           class="mb-6 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-8">
           <h3 id="wiki-recommendations-title" class="mb-2 text-xl font-bold">Що почитати у Wiki?</h3>
-          <p class="mb-5 text-muted">Обери гру й тему, щоб знайти статті Gaming Hub.</p>
-          <noscript><p class="text-muted">Статті доступні в картках нижче.</p></noscript>
-          <div data-wiki-controls class="grid min-w-0 gap-6 md:grid-cols-2" hidden>
-            <div class="min-w-0 space-y-4">
+          <p class="mb-5 text-muted">Обери гру й тему та натисни «Пошук», щоб знайти статті в ігрових вікі.</p>
+          <noscript><p class="text-muted">Поради Gaming Hub доступні в картках нижче.</p></noscript>
+          <form data-wiki-controls class="grid min-w-0 gap-4 md:grid-cols-2" hidden>
               <div>
                 <label for="wiki-game" class="mb-1 block font-semibold">Гра</label>
                 <select id="wiki-game" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -463,17 +462,23 @@
                   <option value="survival">Виживання</option>
                 </select>
               </div>
+            <button type="submit" class="min-h-12 w-full rounded-lg bg-primary px-6 py-3 font-semibold text-ink hover:bg-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:w-fit">Пошук</button>
+          </form>
+          <dialog data-wiki-dialog aria-labelledby="wiki-results-title" aria-describedby="wiki-results-status"
+            class="m-auto max-h-[85vh] w-11/12 max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 text-paper backdrop:bg-ink/80 md:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <h4 id="wiki-results-title" class="text-xl font-bold">Рекомендовані статті</h4>
+              <form method="dialog">
+                <button type="submit" autofocus class="min-h-11 rounded-lg border border-border px-3 font-semibold hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Закрити</button>
+              </form>
             </div>
-            <div class="min-w-0 rounded-lg border border-border bg-ink p-4">
-              <h4 class="font-semibold">Рекомендовані статті</h4>
-              <p data-wiki-status role="status" class="mt-2 text-sm text-muted"></p>
-              <ul data-wiki-results class="mt-2 space-y-2" hidden></ul>
-            </div>
-          </div>
+            <p id="wiki-results-status" data-wiki-status class="mt-2 text-sm text-muted"></p>
+            <ul data-wiki-results class="mt-4 space-y-3" hidden></ul>
+          </dialog>
         </section>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
           <article
-            id="wiki-communication" tabindex="-1" data-wiki-game="all" data-wiki-topic="team"
+            id="wiki-communication" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Командна комунікація</h3>
@@ -483,7 +488,7 @@
             </p>
           </article>
           <article
-            id="wiki-coop" tabindex="-1" data-wiki-game="all" data-wiki-topic="coop"
+            id="wiki-coop" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Вибір кооперативної гри</h3>
@@ -493,7 +498,7 @@
             </p>
           </article>
           <article
-            id="wiki-minecraft" tabindex="-1" data-wiki-game="minecraft" data-wiki-topic="survival"
+            id="wiki-minecraft" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Спільний світ Minecraft</h3>
@@ -502,22 +507,22 @@
               завдання й регулярно зберігайте резервну копію світу.
             </p>
           </article>
-          <article id="wiki-cs2" tabindex="-1" data-wiki-game="cs2" data-wiki-topic="team"
+          <article id="wiki-cs2" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
             <h3 class="mb-2 text-xl font-bold">CS2: як домовлятися про вихід</h3>
             <p class="text-muted">Перед раундом оберіть напрямок, розподіліть гранати й визначте, хто йде першим, а хто прикриває. Якщо план змінився, коротко повідомте команді новий напрямок.</p>
           </article>
-          <article id="wiki-dota2" tabindex="-1" data-wiki-game="dota2" data-wiki-topic="team"
+          <article id="wiki-dota2" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
             <h3 class="mb-2 text-xl font-bold">Dota 2: ролі перед матчем</h3>
             <p class="text-muted">Узгодьте позиції та лінії, перш ніж обирати героїв. На початку гри попереджайте про зникнення суперника з лінії та домовляйтеся, хто допоможе в разі ротації.</p>
           </article>
-          <article id="wiki-valorant" tabindex="-1" data-wiki-game="valorant" data-wiki-topic="team"
+          <article id="wiki-valorant" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
             <h3 class="mb-2 text-xl font-bold">Valorant: підготовка атаки</h3>
             <p class="text-muted">Погодьте, хто першим збирає інформацію, хто перекриває огляд і хто прикриває вихід. Перед використанням здібності скажіть, куди її спрямовано.</p>
           </article>
-          <article id="wiki-apex" tabindex="-1" data-wiki-game="apex" data-wiki-topic="survival"
+          <article id="wiki-apex" tabindex="-1"
             class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
             <h3 class="mb-2 text-xl font-bold">Apex Legends: пересування загону</h3>
             <p class="text-muted">До закриття кільця позначте маршрут і запасне укриття. Рухайтеся на відстані, з якої можна швидко допомогти напарнику, та повідомляйте, якщо змінюєте напрямок.</p>
