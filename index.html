@@ -18,6 +18,7 @@
     <script src="js/navigation.js" defer></script>
     <script src="js/validation.js" type="module"></script>
     <script src="js/widget.js" type="module"></script>
+    <script src="js/wiki-recommendations.js" type="module"></script>
   </head>
   <body id="top" class="min-w-0 bg-ink font-sans text-base leading-relaxed text-paper">
     <a
@@ -435,9 +436,44 @@
         >
           Знання спільноти
         </h2>
+        <section id="wiki-recommendations" aria-labelledby="wiki-recommendations-title"
+          class="mb-6 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-8" hidden>
+          <h3 id="wiki-recommendations-title" class="mb-2 text-xl font-bold">Що почитати у Wiki?</h3>
+          <p class="mb-5 text-muted">Обери гру й тему, щоб знайти статті Gaming Hub.</p>
+          <div class="grid min-w-0 gap-6 md:grid-cols-2">
+            <div class="min-w-0 space-y-4">
+              <div>
+                <label for="wiki-game" class="mb-1 block font-semibold">Гра</label>
+                <select id="wiki-game" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="any">Усі ігри</option>
+                  <option value="cs2">Counter-Strike 2</option>
+                  <option value="dota2">Dota 2</option>
+                  <option value="minecraft">Minecraft</option>
+                  <option value="valorant">Valorant</option>
+                  <option value="apex">Apex Legends</option>
+                </select>
+              </div>
+              <div>
+                <label for="wiki-topic" class="mb-1 block font-semibold">Тема</label>
+                <select id="wiki-topic" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="any">Усі теми</option>
+                  <option value="team">Командна гра</option>
+                  <option value="coop">Кооператив</option>
+                  <option value="survival">Виживання</option>
+                </select>
+              </div>
+            </div>
+            <div class="min-w-0 rounded-lg border border-border bg-ink p-4">
+              <h4 class="font-semibold">Рекомендовані статті</h4>
+              <p data-wiki-status role="status" class="mt-2 text-sm text-muted"></p>
+              <ul data-wiki-results class="mt-2 space-y-2" hidden></ul>
+            </div>
+          </div>
+        </section>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-communication" tabindex="-1" data-wiki-game="all" data-wiki-topic="team"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Командна комунікація</h3>
             <p class="text-muted">
@@ -446,7 +482,8 @@
             </p>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-coop" tabindex="-1" data-wiki-game="all" data-wiki-topic="coop"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Вибір кооперативної гри</h3>
             <p class="text-muted">
@@ -455,13 +492,34 @@
             </p>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-minecraft" tabindex="-1" data-wiki-game="minecraft" data-wiki-topic="survival"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Спільний світ Minecraft</h3>
             <p class="text-muted">
               Узгодьте версію гри, правила сервера та місце старту. Розподіліть перші
               завдання й регулярно зберігайте резервну копію світу.
             </p>
+          </article>
+          <article id="wiki-cs2" tabindex="-1" data-wiki-game="cs2" data-wiki-topic="team"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">CS2: як домовлятися про вихід</h3>
+            <p class="text-muted">Перед раундом оберіть напрямок, розподіліть гранати й визначте, хто йде першим, а хто прикриває. Якщо план змінився, коротко повідомте команді новий напрямок.</p>
+          </article>
+          <article id="wiki-dota2" tabindex="-1" data-wiki-game="dota2" data-wiki-topic="team"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Dota 2: ролі перед матчем</h3>
+            <p class="text-muted">Узгодьте позиції та лінії, перш ніж обирати героїв. На початку гри попереджайте про зникнення суперника з лінії та домовляйтеся, хто допоможе в разі ротації.</p>
+          </article>
+          <article id="wiki-valorant" tabindex="-1" data-wiki-game="valorant" data-wiki-topic="team"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Valorant: підготовка атаки</h3>
+            <p class="text-muted">Погодьте, хто першим збирає інформацію, хто перекриває огляд і хто прикриває вихід. Перед використанням здібності скажіть, куди її спрямовано.</p>
+          </article>
+          <article id="wiki-apex" tabindex="-1" data-wiki-game="apex" data-wiki-topic="survival"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Apex Legends: пересування загону</h3>
+            <p class="text-muted">До закриття кільця позначте маршрут і запасне укриття. Рухайтеся на відстані, з якої можна швидко допомогти напарнику, та повідомляйте, якщо змінюєте напрямок.</p>
           </article>
         </div>
       </section>
