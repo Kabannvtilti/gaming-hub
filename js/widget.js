@@ -1,63 +1,69 @@
-const rates = Object.freeze({ standard: 80, performance: 120, console: 150 });
-const minimumHours = 1;
-const maximumHours = 12;
-const headsetFee = 50;
-const money = new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' });
-
-export function calculateSession(rawHours, plan, headset, badInput = false) {
-  const hours = Number(rawHours);
-  let hoursError = '';
-
-  if (badInput) {
-    hoursError = 'Введіть ціле число від 1 до 12.';
-  } else if (rawHours === '') {
-    hoursError = 'Вкажіть тривалість сесії.';
-  } else if (!/^\d+$/.test(rawHours) || !Number.isSafeInteger(hours)) {
-    hoursError = 'Введіть ціле число від 1 до 12.';
-  } else if (hours < minimumHours || hours > maximumHours) {
-    hoursError = 'Тривалість має бути від 1 до 12 годин.';
+export function findTeamMatches(lobbies, game, platform, rawSize) {
+  const groupSize = Number(rawSize);
+  if (!/^[1-6]$/.test(rawSize)) {
+    return {sizeError: 'Введи ціле число від 1 до 6.', matches: []};
   }
 
-  const planError = Object.hasOwn(rates, plan) ? '' : 'Оберіть тариф зі списку.';
-  const total = hoursError || planError ? null : hours * rates[plan] + (headset ? headsetFee : 0);
-  return { total, hoursError, planError };
+  const gameLobbies = lobbies.filter(lobby => game === 'any' || lobby.game === game);
+  const platformLobbies = gameLobbies.filter(lobby => platform === 'any' || lobby.platform === platform);
+  const matches = platformLobbies.filter(lobby => lobby.seats >= groupSize);
+
+  if (matches.length) return {matches, message: `Знайдено лобі: ${matches.length}`};
+  if (!gameLobbies.length) return {matches, message: 'Для цієї гри немає демо-лобі. Спробуй іншу гру.'};
+  if (!platformLobbies.length) return {matches, message: 'Для цієї гри немає лобі на обраній платформі. Зміни платформу.'};
+  return {matches, message: 'У цих лобі замало місць для всієї групи. Спробуй іншу гру або платформу.'};
 }
 
-function showFieldError(field, message, error) {
-  field.setAttribute('aria-invalid', String(Boolean(error)));
-  field.classList.toggle('border-rose-400', Boolean(error));
-  field.classList.toggle('border-border', !error);
-  message.textContent = error;
-  message.hidden = !error;
-}
+function mountTeamMatcher(root) {
+  const form = root.querySelector('[data-team-form]');
+  const game = root.querySelector('#team-game');
+  const platform = root.querySelector('#team-platform');
+  const size = root.querySelector('#team-size');
+  const sizeError = root.querySelector('#team-size-error');
+  const status = root.querySelector('[data-team-status]');
+  const results = root.querySelector('[data-team-results]');
+  if (!form || !game || !platform || !size || !sizeError || !status || !results) return;
 
-export function mountSessionCalculator(root) {
-  const form = root.querySelector('[data-session-form]');
-  const hours = root.querySelector('[data-hours]');
-  const hoursMessage = root.querySelector('[data-hours-error]');
-  const plan = root.querySelector('[data-plan]');
-  const planMessage = root.querySelector('[data-plan-error]');
-  const headset = root.querySelector('[data-headset]');
-  const total = root.querySelector('[data-total]');
-  const status = root.querySelector('[data-session-status]');
-  if (!form || !hours || !hoursMessage || !plan || !planMessage || !headset || !total || !status) return;
+  const lobbies = [...document.querySelectorAll('#lobby-grid article[data-game]')].map(card => ({
+    id: card.id,
+    title: card.querySelector('h3').textContent.trim(),
+    game: card.dataset.game,
+    platform: card.dataset.platform,
+    seats: Number(card.dataset.seats),
+  }));
 
-  const update = () => {
-    const result = calculateSession(hours.value, plan.value, headset.checked, hours.validity.badInput);
-    showFieldError(hours, hoursMessage, result.hoursError);
-    showFieldError(plan, planMessage, result.planError);
-    total.textContent = result.total === null ? '—' : money.format(result.total);
-    status.hidden = result.total !== null;
-    status.textContent = result.hoursError || result.planError;
-  };
+  function update() {
+    const selection = findTeamMatches(lobbies, game.value, platform.value, size.value);
+    const invalid = Boolean(selection.sizeError);
+    size.classList.toggle('border-rose-400', invalid);
+    size.classList.toggle('border-border', !invalid);
+    size.setAttribute('aria-invalid', String(invalid));
+    sizeError.textContent = selection.sizeError ?? '';
+    sizeError.hidden = !invalid;
+    status.textContent = invalid ? 'Уточни кількість гравців.' : selection.message;
+    results.replaceChildren(...selection.matches.map(lobby => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const seats = document.createElement('p');
+      link.href = '#' + lobby.id;
+      link.textContent = lobby.title;
+      link.setAttribute('aria-label', 'Переглянути лобі ' + lobby.title);
+      link.className = 'inline-flex min-h-11 items-center font-semibold text-paper underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+      seats.className = 'text-sm text-muted';
+      seats.textContent = `Вільних місць: ${lobby.seats}`;
+      item.append(link, seats);
+      return item;
+    }));
+    results.hidden = !selection.matches.length;
+  }
 
   form.addEventListener('submit', event => event.preventDefault());
-  hours.addEventListener('input', update);
-  plan.addEventListener('change', update);
-  headset.addEventListener('change', update);
+  game.addEventListener('change', update);
+  platform.addEventListener('change', update);
+  size.addEventListener('input', update);
   update();
 }
 
 if (typeof document !== 'undefined') {
-  document.querySelectorAll('[data-session-calculator]').forEach(mountSessionCalculator);
+  document.querySelectorAll('[data-team-match]').forEach(mountTeamMatcher);
 }

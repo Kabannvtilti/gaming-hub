@@ -275,7 +275,8 @@
           class="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-01" tabindex="-1" data-game="cs2" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 01
@@ -292,7 +293,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-02" tabindex="-1" data-game="dota2" data-platform="pc" data-seats="1"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 02
@@ -309,7 +311,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-03" tabindex="-1" data-game="minecraft" data-platform="pc" data-seats="3"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 03
@@ -326,13 +329,14 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-04" tabindex="-1" data-game="valorant" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 04
             </p>
             <h3 class="text-xl font-bold">Valorant · тренування</h3>
-            <p>Потрібні 2 гравці · будь-який ранг · мікрофон</p>
+            <p>Потрібні 2 гравці · PC · будь-який ранг · мікрофон</p>
             <p class="mt-auto text-sm text-muted">Навчальна картка · неактивне лобі</p>
             <a
               class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-ink transition hover:bg-primaryHover hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary active:bg-primaryActive sm:w-auto"
@@ -343,7 +347,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-05" tabindex="-1" data-game="minecraft" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 05
@@ -360,7 +365,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-06" tabindex="-1" data-game="apex" data-platform="console" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 06
@@ -378,45 +384,47 @@
           </article>
         </div>
       </section>
-      <section id="session-budget" aria-labelledby="session-budget-title" data-session-calculator
-        class="my-12 rounded-lg border border-border bg-surface p-4 shadow-card md:my-16 md:p-8">
-        <h2 id="session-budget-title" class="mb-2 text-2xl font-bold leading-tight lg:text-heading">
-          Калькулятор ігрової сесії
+      <section id="session-budget" aria-labelledby="team-match-title" data-team-match
+        class="my-12 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:my-16 md:p-8">
+        <h2 id="team-match-title" class="mb-2 text-2xl font-bold leading-tight lg:text-heading">
+          Підбір команди
         </h2>
         <p class="mb-6 max-w-3xl text-muted">
-          Оціни бюджет однієї ігрової станції. Тарифи демонстраційні.
+          Обери гру, платформу й розмір своєї групи. Покажемо демо-лобі, у яких вистачає місця для всіх.
         </p>
         <div class="grid min-w-0 gap-6 md:grid-cols-2">
-          <form data-session-form class="min-w-0 space-y-4">
+          <form data-team-form class="min-w-0 space-y-4">
             <div>
-              <label for="session-hours" class="mb-1 block font-semibold">Тривалість, год</label>
-              <input id="session-hours" data-hours type="number" inputmode="numeric" value="2"
-                min="1" max="12" step="1" required aria-describedby="session-hours-hint session-hours-error"
-                class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-              <p id="session-hours-hint" class="mt-1 text-sm text-muted">Від 1 до 12 цілих годин.</p>
-              <p id="session-hours-error" data-hours-error class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
-            </div>
-            <div>
-              <label for="session-plan" class="mb-1 block font-semibold">Ігрова станція</label>
-              <select id="session-plan" data-plan required aria-describedby="session-plan-error"
-                class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <option value="standard">Стандартний ПК · 80 грн/год</option>
-                <option value="performance">Потужний ПК · 120 грн/год</option>
-                <option value="console">Консоль · 150 грн/год</option>
+              <label for="team-game" class="mb-1 block font-semibold">Гра</label>
+              <select id="team-game" required class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="any">Будь-яка гра</option>
+                <option value="cs2" selected>Counter-Strike 2</option>
+                <option value="dota2">Dota 2</option>
+                <option value="minecraft">Minecraft</option>
+                <option value="valorant">Valorant</option>
+                <option value="apex">Apex Legends</option>
               </select>
-              <p id="session-plan-error" data-plan-error class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
             </div>
-            <label for="session-headset" class="flex min-h-12 cursor-pointer items-center gap-3">
-              <input id="session-headset" data-headset type="checkbox"
-                class="h-5 w-5 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-              <span>Гарнітура · +50 грн за сесію</span>
-            </label>
+            <div>
+              <label for="team-platform" class="mb-1 block font-semibold">Платформа</label>
+              <select id="team-platform" required class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="any">Будь-яка платформа</option>
+                <option value="pc" selected>ПК</option>
+                <option value="console">Консоль</option>
+              </select>
+            </div>
+            <div>
+              <label for="team-size" class="mb-1 block font-semibold">Скільки вас?</label>
+              <input id="team-size" type="number" inputmode="numeric" value="1" min="1" max="6" step="1" required
+                aria-describedby="team-size-hint team-size-error" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <p id="team-size-hint" class="mt-1 text-sm text-muted">Від 1 до 6 гравців, включно з тобою.</p>
+              <p id="team-size-error" class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
+            </div>
           </form>
           <div class="min-w-0 self-start rounded-lg border border-border bg-ink p-4 md:p-6">
-            <label for="session-total" class="block font-semibold">Орієнтовна вартість</label>
-            <output id="session-total" for="session-hours session-plan session-headset" data-total
-              aria-live="polite" aria-atomic="true" class="mt-2 block break-words text-3xl font-bold text-primary">—</output>
-            <p data-session-status class="mt-2 text-sm text-muted" aria-live="polite" hidden></p>
+            <h3 class="font-semibold">Відповідні лобі</h3>
+            <p data-team-status role="status" class="mt-2 font-semibold text-primary">Переглянь демо-лобі в розділі LFG.</p>
+            <ul data-team-results class="mt-3 space-y-3" hidden></ul>
           </div>
         </div>
       </section>
