@@ -23,6 +23,7 @@
     <script src="js/validation.js" type="module"></script>
     <script src="js/widget.js" type="module"></script>
     <script src="js/embeds.js" type="module"></script>
+    <script src="js/wiki-recommendations.js" type="module"></script>
   </head>
   <body id="top" class="min-w-0 bg-ink font-sans text-base leading-relaxed text-paper">
     <a
@@ -268,7 +269,7 @@
       </section>
       <section id="lfg" aria-labelledby="lfg-title" class="my-12 md:my-16">
         <h2
-          id="lfg-title"
+          id="lfg-title" tabindex="-1"
           class="mb-4 text-2xl font-bold leading-tight lg:text-heading"
         >
           Знайди команду для своєї гри
@@ -277,12 +278,17 @@
           Обери формат серед прикладів лобі. Це навчальний інтерфейс: реєстрація та
           реальні заявки ще не підключені.
         </p>
+        <button type="button" id="show-all-lobbies" aria-controls="lobby-grid" hidden
+          class="mb-4 min-h-11 rounded px-2 font-semibold text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          Показати лобі всіх ігор
+        </button>
         <div
           id="lobby-grid"
           class="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-01" tabindex="-1" data-game="cs2" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 01
@@ -299,7 +305,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-02" tabindex="-1" data-game="dota2" data-platform="pc" data-seats="1"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 02
@@ -316,7 +323,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-03" tabindex="-1" data-game="minecraft" data-platform="pc" data-seats="3"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 03
@@ -333,13 +341,14 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-04" tabindex="-1" data-game="valorant" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 04
             </p>
             <h3 class="text-xl font-bold">Valorant · тренування</h3>
-            <p>Потрібні 2 гравці · будь-який ранг · мікрофон</p>
+            <p>Потрібні 2 гравці · PC · будь-який ранг · мікрофон</p>
             <p class="mt-auto text-sm text-muted">Навчальна картка · неактивне лобі</p>
             <a
               class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-ink transition hover:bg-primaryHover hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary active:bg-primaryActive sm:w-auto"
@@ -350,7 +359,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-05" tabindex="-1" data-game="minecraft" data-platform="pc" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 05
@@ -367,7 +377,8 @@
             </a>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex flex-col gap-3 transition-shadow hover:shadow-glow"
+            id="lobby-06" tabindex="-1" data-game="apex" data-platform="console" data-seats="2"
+            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6 flex scroll-mt-24 flex-col gap-3 transition-shadow hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <p class="text-xs font-bold uppercase tracking-wider text-primary">
               Демо-лобі 06
@@ -385,45 +396,47 @@
           </article>
         </div>
       </section>
-      <section id="session-budget" aria-labelledby="session-budget-title" data-session-calculator
-        class="my-12 rounded-lg border border-border bg-surface p-4 shadow-card md:my-16 md:p-8">
-        <h2 id="session-budget-title" class="mb-2 text-2xl font-bold leading-tight lg:text-heading">
-          Калькулятор ігрової сесії
+      <section id="session-budget" aria-labelledby="team-match-title" data-team-match
+        class="my-12 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:my-16 md:p-8">
+        <h2 id="team-match-title" class="mb-2 text-2xl font-bold leading-tight lg:text-heading">
+          Підбір команди
         </h2>
         <p class="mb-6 max-w-3xl text-muted">
-          Оціни бюджет однієї ігрової станції. Тарифи демонстраційні.
+          Обери гру, платформу й розмір своєї групи. Покажемо демо-лобі, у яких вистачає місця для всіх.
         </p>
         <div class="grid min-w-0 gap-6 md:grid-cols-2">
-          <form data-session-form class="min-w-0 space-y-4">
+          <form data-team-form class="min-w-0 space-y-4">
             <div>
-              <label for="session-hours" class="mb-1 block font-semibold">Тривалість, год</label>
-              <input id="session-hours" data-hours type="number" inputmode="numeric" value="2"
-                min="1" max="12" step="1" required aria-describedby="session-hours-hint session-hours-error"
-                class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-              <p id="session-hours-hint" class="mt-1 text-sm text-muted">Від 1 до 12 цілих годин.</p>
-              <p id="session-hours-error" data-hours-error class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
-            </div>
-            <div>
-              <label for="session-plan" class="mb-1 block font-semibold">Ігрова станція</label>
-              <select id="session-plan" data-plan required aria-describedby="session-plan-error"
-                class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <option value="standard">Стандартний ПК · 80 грн/год</option>
-                <option value="performance">Потужний ПК · 120 грн/год</option>
-                <option value="console">Консоль · 150 грн/год</option>
+              <label for="team-game" class="mb-1 block font-semibold">Гра</label>
+              <select id="team-game" required class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="any">Будь-яка гра</option>
+                <option value="cs2" selected>Counter-Strike 2</option>
+                <option value="dota2">Dota 2</option>
+                <option value="minecraft">Minecraft</option>
+                <option value="valorant">Valorant</option>
+                <option value="apex">Apex Legends</option>
               </select>
-              <p id="session-plan-error" data-plan-error class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
             </div>
-            <label for="session-headset" class="flex min-h-12 cursor-pointer items-center gap-3">
-              <input id="session-headset" data-headset type="checkbox"
-                class="h-5 w-5 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-              <span>Гарнітура · +50 грн за сесію</span>
-            </label>
+            <div>
+              <label for="team-platform" class="mb-1 block font-semibold">Платформа</label>
+              <select id="team-platform" required class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="any">Будь-яка платформа</option>
+                <option value="pc" selected>ПК</option>
+                <option value="console">Консоль</option>
+              </select>
+            </div>
+            <div>
+              <label for="team-size" class="mb-1 block font-semibold">Скільки вас?</label>
+              <input id="team-size" type="number" inputmode="numeric" value="1" min="1" max="6" step="1" required
+                aria-describedby="team-size-hint team-size-error" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <p id="team-size-hint" class="mt-1 text-sm text-muted">Від 1 до 6 гравців, включно з тобою.</p>
+              <p id="team-size-error" class="mt-1 text-sm font-semibold text-rose-300" hidden></p>
+            </div>
           </form>
           <div class="min-w-0 self-start rounded-lg border border-border bg-ink p-4 md:p-6">
-            <label for="session-total" class="block font-semibold">Орієнтовна вартість</label>
-            <output id="session-total" for="session-hours session-plan session-headset" data-total
-              aria-live="polite" aria-atomic="true" class="mt-2 block break-words text-3xl font-bold text-primary">—</output>
-            <p data-session-status class="mt-2 text-sm text-muted" aria-live="polite" hidden></p>
+            <h3 class="font-semibold">Відповідні лобі</h3>
+            <p data-team-status role="status" class="mt-2 font-semibold text-primary">Переглянь демо-лобі в розділі LFG.</p>
+            <ul data-team-results class="mt-3 space-y-3" hidden></ul>
           </div>
         </div>
       </section>
@@ -434,9 +447,50 @@
         >
           Знання спільноти
         </h2>
+        <section id="wiki-recommendations" aria-labelledby="wiki-recommendations-title"
+          class="mb-6 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-8">
+          <h3 id="wiki-recommendations-title" class="mb-2 text-xl font-bold">Що почитати у Wiki?</h3>
+          <p class="mb-5 text-muted">Обери гру й тему та натисни «Пошук», щоб знайти статті в ігрових вікі.</p>
+          <noscript><p class="text-muted">Поради Gaming Hub доступні в картках нижче.</p></noscript>
+          <form data-wiki-controls class="grid min-w-0 gap-4 md:grid-cols-2" hidden>
+              <div>
+                <label for="wiki-game" class="mb-1 block font-semibold">Гра</label>
+                <select id="wiki-game" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="any">Усі ігри</option>
+                  <option value="cs2">Counter-Strike 2</option>
+                  <option value="dota2">Dota 2</option>
+                  <option value="minecraft">Minecraft</option>
+                  <option value="valorant">Valorant</option>
+                  <option value="apex">Apex Legends</option>
+                </select>
+              </div>
+              <div>
+                <label for="wiki-topic" class="mb-1 block font-semibold">Тема</label>
+                <select id="wiki-topic" class="min-h-12 w-full rounded-lg border border-border bg-ink px-3 text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="any">Усі теми</option>
+                  <option value="team">Командна гра</option>
+                  <option value="coop">Кооператив</option>
+                  <option value="survival">Виживання</option>
+                </select>
+              </div>
+            <button type="submit" class="min-h-12 w-full rounded-lg bg-primary px-6 py-3 font-semibold text-ink hover:bg-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:w-fit">Пошук</button>
+          </form>
+          <dialog data-wiki-dialog aria-labelledby="wiki-results-title" aria-describedby="wiki-results-status"
+            class="m-auto max-h-[85vh] w-11/12 max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 text-paper backdrop:bg-ink/80 md:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <h4 id="wiki-results-title" class="text-xl font-bold">Рекомендовані статті</h4>
+              <form method="dialog">
+                <button type="submit" autofocus class="min-h-11 rounded-lg border border-border px-3 font-semibold hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Закрити</button>
+              </form>
+            </div>
+            <p id="wiki-results-status" data-wiki-status class="mt-2 text-sm text-muted"></p>
+            <ul data-wiki-results class="mt-4 space-y-3" hidden></ul>
+          </dialog>
+        </section>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-communication" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Командна комунікація</h3>
             <p class="text-muted">
@@ -445,7 +499,8 @@
             </p>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-coop" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Вибір кооперативної гри</h3>
             <p class="text-muted">
@@ -454,13 +509,34 @@
             </p>
           </article>
           <article
-            class="min-w-0 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
+            id="wiki-minecraft" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6"
           >
             <h3 class="mb-2 text-xl font-bold">Спільний світ Minecraft</h3>
             <p class="text-muted">
               Узгодьте версію гри, правила сервера та місце старту. Розподіліть перші
               завдання й регулярно зберігайте резервну копію світу.
             </p>
+          </article>
+          <article id="wiki-cs2" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">CS2: як домовлятися про вихід</h3>
+            <p class="text-muted">Перед раундом оберіть напрямок, розподіліть гранати й визначте, хто йде першим, а хто прикриває. Якщо план змінився, коротко повідомте команді новий напрямок.</p>
+          </article>
+          <article id="wiki-dota2" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Dota 2: ролі перед матчем</h3>
+            <p class="text-muted">Узгодьте позиції та лінії, перш ніж обирати героїв. На початку гри попереджайте про зникнення суперника з лінії та домовляйтеся, хто допоможе в разі ротації.</p>
+          </article>
+          <article id="wiki-valorant" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Valorant: підготовка атаки</h3>
+            <p class="text-muted">Погодьте, хто першим збирає інформацію, хто перекриває огляд і хто прикриває вихід. Перед використанням здібності скажіть, куди її спрямовано.</p>
+          </article>
+          <article id="wiki-apex" tabindex="-1"
+            class="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card md:p-6">
+            <h3 class="mb-2 text-xl font-bold">Apex Legends: пересування загону</h3>
+            <p class="text-muted">До закриття кільця позначте маршрут і запасне укриття. Рухайтеся на відстані, з якої можна швидко допомогти напарнику, та повідомляйте, якщо змінюєте напрямок.</p>
           </article>
         </div>
       </section>

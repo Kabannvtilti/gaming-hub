@@ -81,9 +81,11 @@ node --test tests/validation.test.mjs
 
 Код ініціалізації — `js/media.js`. Локальні стилі — `css/media.css`. Опис і промпт-паспорт містяться в `docs/Lab10_design.md` і `docs/Lab10_prompt_log.md`.
 
-## Калькулятор ігрової сесії ЛР11
+## Підбір команди ЛР11
 
-Секція `#session-budget` обчислює орієнтовну вартість сесії за тривалістю, тарифом і вибором гарнітури. Тарифи демонстраційні. Правила й промпт-паспорт містяться в `docs/Lab11_design.md`. Команда `pnpm test` запускає 76 тестів, включно з перевірками калькулятора в `tests/widget.test.mjs`.
+Секція `#session-budget` підбирає демо-лобі за грою, платформою й кількістю гравців. Віджет читає дані з карток LFG і показує лобі, у яких вистачає місця для всієї групи. Правила й промпт-паспорт містяться в `docs/Lab11_design.md`. Команда `pnpm test` включає перевірки фільтрів у `tests/widget.test.mjs`.
+
+Секція [«Що почитати у Wiki?»](https://gaming-hub-snowy.vercel.app/#wiki-recommendations) добирає статті зовнішніх ігрових вікі за грою й темою. Кнопка «Пошук» відкриває описи та посилання на оригінальні статті.
 
 ## Vercel
 
@@ -96,5 +98,5 @@ node --test tests/validation.test.mjs
 - Репозиторій: https://github.com/Kabannvtilti/gaming-hub
 - GitHub Pages: https://kabannvtilti.github.io/gaming-hub/
 - Netlify: https://gaming-hub-lab6-kapushchak.netlify.app/
-- Vercel (ЛР11): https://gaming-hub-snowy.vercel.app/#session-budget
+- Оновлена ЛР11: https://github.com/Kabannvtilti/gaming-hub/tree/feat/lab11-widget
 

@@ -74,6 +74,7 @@
   html {scroll-behavior:smooth;}
   h1,h2,h3,p {overflow-wrap:anywhere;}
   section,aside {scroll-margin-top:24px;}
+  #lobby-grid > [hidden] {display:none;}
   @media (prefers-reduced-motion:reduce) {html {scroll-behavior:auto;} *,*::before,*::after {transition-duration:0s!important;}}
 }
 @layer utilities {
