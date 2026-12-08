@@ -35,6 +35,6 @@ node serve.mjs
 
 ## Реліз
 
-На Netlify опублікуйте dist, задайте ім’я gaming-hub-mvp та ввімкніть Form detection. Для іншого субдомену оновіть origin у build-pages.mjs і publish.mjs перед збіркою.
+На Netlify опублікуйте dist, задайте ім’я transcendent-creponne-3af927 та ввімкніть Form detection. Для іншого субдомену оновіть origin у build-pages.mjs і publish.mjs перед збіркою.
 
 Для автоматичного релізу з main додайте репозиторну змінну MVP_NETLIFY_SITE_ID і секрет MVP_NETLIFY_AUTH_TOKEN у середовищі gaming-hub-mvp на GitHub. Це дає змогу розгортати саме цей сайт, не торкаючись проєктів попередніх лабораторних. У разі відсутності налаштувань GitHub Actions створює артефакт dist після успішних перевірок.

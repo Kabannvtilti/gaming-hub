@@ -91,7 +91,7 @@ function feature(icon, title, description, url, label) {
   </article>`;
 }
 
-const origin = 'https://gaming-hub-mvp.netlify.app';
+const origin = 'https://transcendent-creponne-3af927.netlify.app';
 const template = (file, label, title, intro, main, module) => `<!doctype html>
 <html lang="uk" class="dark">
 <head>

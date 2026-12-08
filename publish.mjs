@@ -13,7 +13,7 @@ const published = [
 ];
 await Promise.all(published.map(path => cp(path, 'dist/' + path)));
 
-const origin = 'https://gaming-hub-mvp.netlify.app';
+const origin = 'https://transcendent-creponne-3af927.netlify.app';
 const pages = ['/', '/lobbies.html', '/wiki.html', '/about.html', '/contacts.html'];
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
