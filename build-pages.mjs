@@ -64,7 +64,7 @@ ${heading('Про Gaming Hub', 'Україномовний навчальний 
 </section>`, 'gallery.js'],
   ['contacts.html', 'Контакти', 'Зворотний зв’язок', 'Форма для повідомлень і пропозицій щодо Gaming Hub.', `
 ${heading('Зворотний зв’язок', 'Запропонуй гру для каталогу або повідом про проблему.')}
-<form id="feedback" name="feedback" method="POST" data-netlify="true" netlify-honeypot="nickname" class="panel contact-form" novalidate>
+<form id="feedback" name="feedback" method="POST" data-netlify="true" data-netlify-honeypot="nickname" class="panel contact-form" novalidate>
   <input name="form-name" type="hidden" value="feedback">
   <p hidden><label>Залиш порожнім <input name="nickname"></label></p>
   <label for="name">Ім’я</label><input id="name" name="name" required autocomplete="name" minlength="2" maxlength="60" aria-describedby="name-error"><p id="name-error" class="error"></p>
