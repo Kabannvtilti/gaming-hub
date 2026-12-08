@@ -30,7 +30,7 @@ const pages = [
 </section>`, 'home.js'],
   ['lobbies.html', 'Лобі', 'Підбір команди', 'Добір ігрових лобі за грою, платформою та кількістю гравців.', `
 <div class="section-row board-header">
-  ${heading('Підбір команди', 'Знайди місця для своєї групи або створи власне лобі. Створені лобі й записи зберігаються в цьому браузері.')}
+  ${heading('Підбір команди', 'Опублікуй лобі для інших гравців або запиши свою групу. Вільні місця оновлюються автоматично.')}
   <button type="button" id="create-lobby" class="button" disabled><span aria-hidden="true">＋</span> Створити лобі</button>
 </div>
 <section class="panel" aria-labelledby="filter-heading">
@@ -41,12 +41,14 @@ const pages = [
     <label>Гравців у групі <input name="size" type="number" inputmode="numeric" min="1" max="6" step="1" required value="1" aria-describedby="size-error"><span id="size-error"></span></label>
   </form>
   <div class="filter-actions"><label class="my-lobbies"><input type="checkbox" id="mine-only"> Мої лобі <span id="mine-count">0</span></label>
+    <label class="my-lobbies"><input type="checkbox" id="show-full"> Показати заповнені</label>
     <button type="button" class="lobby-cta" id="reset-filters">Скинути фільтри</button>
   </div>
   <noscript><p>Для добору лобі потрібен JavaScript.</p></noscript>
 </section>
 <section class="mt-8" aria-labelledby="lobby-list-title">
   <h2 id="lobby-list-title" class="section-title">Доступні лобі</h2>
+  <p class="muted" id="sync-status" role="status">Підключаємо спільну дошку…</p>
   <p id="board-notice" class="board-notice" role="status"></p>
   <p role="status" id="lobby-status" class="muted" aria-live="polite">Завантажуємо каталог…</p>
   <button id="retry" class="button secondary" type="button" hidden>Спробувати знову</button>
@@ -71,13 +73,14 @@ const pages = [
   </form>
   <div class="dialog-actions">
     <button id="share-lobby" type="button" class="lobby-cta">Копіювати посилання</button>
+    <button id="publish-draft" type="button" class="button" hidden>Опублікувати чернетку</button>
     <button id="remove-lobby" type="button" class="button secondary" hidden>Закрити створене лобі</button>
   </div>
   <p id="reservation-status" class="board-notice" role="status"></p>
 </dialog>
 <dialog id="create-dialog" class="lobby-dialog panel" aria-labelledby="create-title">
   <h2 id="create-title">Створити лобі</h2>
-  <p class="muted">Лобі буде доступне в розділі «Мої лобі» у цьому браузері.</p>
+  <p class="muted">Назву, опис та час бачитимуть усі. Керувати лобі можна з цього браузера. Лобі активне до 7 днів.</p>
   <form id="create-form" class="create-form">
     <label>Назва лобі <input name="title" required minlength="3" maxlength="60" placeholder="Наприклад, CS2 після пар"></label>
     <div class="create-grid">
@@ -94,13 +97,35 @@ const pages = [
 </dialog>`, 'catalog.js'],
   ['wiki.html', 'Wiki', 'Ігрова Wiki', 'Практичні гайди про ролі, комунікацію та безпечну гру.', `
 ${heading('Ігрова Wiki', 'Короткі поради, які можна застосувати вже в наступному матчі.')}
-<div class="grid gap-4 md:grid-cols-2">
+<section aria-labelledby="wiki-library-title" class="wiki-library">
+  <div class="section-row">
+    <div><h2 id="wiki-library-title" class="section-title">Бібліотека гайдів</h2><p class="muted">Знайди статті на Fandom, офіційних і спільнотних Wiki.</p></div>
+    <a class="button secondary" href="https://counterstrike.fandom.com/wiki/Counter-Strike_Wiki" target="_blank" rel="noopener noreferrer">Counter-Strike Wiki на Fandom ↗</a>
+  </div>
+  <form id="wiki-filters" class="panel wiki-filters">
+    <div class="grid gap-4 md:grid-cols-3">
+      <label>Пошук <input name="search" type="search" maxlength="100" placeholder="Агенти, виживання, CS2…"></label>
+      <label>Гра <select name="game"><option value="any">Усі ігри</option><option value="cs2">Counter-Strike 2</option><option value="dota2">Dota 2</option><option value="minecraft">Minecraft</option><option value="valorant">VALORANT</option><option value="apex">Apex Legends</option></select></label>
+      <label>Тема <select name="topic"><option value="any">Усі теми</option><option value="team">Командна гра</option><option value="coop">Спільна гра</option><option value="survival">Виживання</option><option value="basics">Загальний довідник</option></select></label>
+    </div>
+    <div class="filter-actions">
+      <label class="my-lobbies"><input name="saved" type="checkbox"> Збережені статті <span id="wiki-saved-count">0</span></label>
+      <button class="lobby-cta" type="reset">Скинути фільтри</button>
+    </div>
+  </form>
+  <p id="wiki-status" class="muted mt-4" role="status"></p>
+  <div id="wiki-results" class="grid gap-4 mt-4 md:grid-cols-2"></div>
+</section>
+<section class="mt-12" aria-labelledby="wiki-hub-tips">
+  <h2 class="section-title" id="wiki-hub-tips">Поради Gaming Hub</h2>
+  <div class="grid gap-4 md:grid-cols-2">
   ${article('Перед матчем', 'Узгодьте ролі заздалегідь', 'За хвилину до старту домовтеся, хто веде групу, хто стежить за ресурсами і хто передає інформацію. Уточніть, як діяти, якщо первинний план зірветься.')}
   ${article('Комунікація', 'Повідомляй те, що можна використати', 'Назви місце, дію та момент. Наприклад: «Двоє на вході B, рухаються зараз». Залишай канал вільним під час напруженого епізоду.')}
   ${article('Кросплей', 'Перевірте сумісність', 'До домовленості про час перевірте видання гри, регіон, кросплей і голосовий зв’язок. Домовтеся про резервний канал на випадок проблем зі звуком.')}
   ${article('Після матчу', 'Зробіть короткий розбір', 'Назвіть одне рішення, що спрацювало, і одну зміну на наступний матч. Обговорюйте конкретні дії, поважайте учасників і не розкривайте приватні дані.')}
-</div>
-<div class="mt-8"><a class="button" href="lobbies.html">Застосувати поради в лобі</a></div>`],
+  </div>
+</section>
+<div class="mt-8"><a class="button" href="lobbies.html">Застосувати поради в лобі</a></div>`, 'wiki.js'],
   ['about.html', 'Про нас', 'Про Gaming Hub', 'Мета проєкту, принципи спільноти та галерея.', `
 ${heading('Про Gaming Hub', 'Україномовний навчальний вебпроєкт для пошуку напарників та обміну досвідом.')}
 <div class="grid gap-4 md:grid-cols-2">

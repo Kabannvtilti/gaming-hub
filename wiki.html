@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/theme.js"></script>
-
+  <script type="module" src="js/wiki.js"></script>
 
 </head>
 <body class="text-slate-950 dark:text-slate-50">
@@ -35,12 +35,34 @@
   </header>
   <main id="main" class="shell inner">
 <header class="page-heading"><h1>Ігрова Wiki</h1><p>Короткі поради, які можна застосувати вже в наступному матчі.</p></header>
-<div class="grid gap-4 md:grid-cols-2">
+<section aria-labelledby="wiki-library-title" class="wiki-library">
+  <div class="section-row">
+    <div><h2 id="wiki-library-title" class="section-title">Бібліотека гайдів</h2><p class="muted">Знайди статті на Fandom, офіційних і спільнотних Wiki.</p></div>
+    <a class="button secondary" href="https://counterstrike.fandom.com/wiki/Counter-Strike_Wiki" target="_blank" rel="noopener noreferrer">Counter-Strike Wiki на Fandom ↗</a>
+  </div>
+  <form id="wiki-filters" class="panel wiki-filters">
+    <div class="grid gap-4 md:grid-cols-3">
+      <label>Пошук <input name="search" type="search" maxlength="100" placeholder="Агенти, виживання, CS2…"></label>
+      <label>Гра <select name="game"><option value="any">Усі ігри</option><option value="cs2">Counter-Strike 2</option><option value="dota2">Dota 2</option><option value="minecraft">Minecraft</option><option value="valorant">VALORANT</option><option value="apex">Apex Legends</option></select></label>
+      <label>Тема <select name="topic"><option value="any">Усі теми</option><option value="team">Командна гра</option><option value="coop">Спільна гра</option><option value="survival">Виживання</option><option value="basics">Загальний довідник</option></select></label>
+    </div>
+    <div class="filter-actions">
+      <label class="my-lobbies"><input name="saved" type="checkbox"> Збережені статті <span id="wiki-saved-count">0</span></label>
+      <button class="lobby-cta" type="reset">Скинути фільтри</button>
+    </div>
+  </form>
+  <p id="wiki-status" class="muted mt-4" role="status"></p>
+  <div id="wiki-results" class="grid gap-4 mt-4 md:grid-cols-2"></div>
+</section>
+<section class="mt-12" aria-labelledby="wiki-hub-tips">
+  <h2 class="section-title" id="wiki-hub-tips">Поради Gaming Hub</h2>
+  <div class="grid gap-4 md:grid-cols-2">
   <article class="panel"><p class="eyebrow">Перед матчем</p><h2>Узгодьте ролі заздалегідь</h2><p class="muted">За хвилину до старту домовтеся, хто веде групу, хто стежить за ресурсами і хто передає інформацію. Уточніть, як діяти, якщо первинний план зірветься.</p></article>
   <article class="panel"><p class="eyebrow">Комунікація</p><h2>Повідомляй те, що можна використати</h2><p class="muted">Назви місце, дію та момент. Наприклад: «Двоє на вході B, рухаються зараз». Залишай канал вільним під час напруженого епізоду.</p></article>
   <article class="panel"><p class="eyebrow">Кросплей</p><h2>Перевірте сумісність</h2><p class="muted">До домовленості про час перевірте видання гри, регіон, кросплей і голосовий зв’язок. Домовтеся про резервний канал на випадок проблем зі звуком.</p></article>
   <article class="panel"><p class="eyebrow">Після матчу</p><h2>Зробіть короткий розбір</h2><p class="muted">Назвіть одне рішення, що спрацювало, і одну зміну на наступний матч. Обговорюйте конкретні дії, поважайте учасників і не розкривайте приватні дані.</p></article>
-</div>
+  </div>
+</section>
 <div class="mt-8"><a class="button" href="lobbies.html">Застосувати поради в лобі</a></div></main>
   <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
 </body>

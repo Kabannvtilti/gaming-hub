@@ -44,7 +44,7 @@ export function listLobbies(data, state) {
 }
 
 export function schedule(lobby) {
-  if (lobby.local) {
+  if (lobby.local || lobby.shared) {
     return lobby.startsAt ? dateFormat.format(new Date(lobby.startsAt)) : 'Час за домовленістю';
   }
   return lobby.time ? 'Щодня о ' + lobby.time + ' за Києвом' : 'Час за домовленістю';
@@ -77,15 +77,17 @@ export function lobbyCard(lobby, games, action, compact = false) {
   const title = element('h3', '', lobby.title);
   const time = element('p', 'lobby-time', schedule(lobby));
   const note = element('p', 'muted lobby-description', lobby.detail);
-  const seatLabel = lobby.local ? 'Шукаю гравців: ' + lobby.total : 'Вільні місця: ' + lobby.seats + ' із ' + lobby.total;
+  const seatLabel = lobby.local ? 'Потрібно гравців: ' + lobby.total : 'Вільні місця: ' + lobby.seats + ' із ' + lobby.total;
   const seats = element('p', 'lobby-seats', seatLabel);
   const bar = element('progress', 'lobby-progress');
   bar.max = lobby.total;
   bar.value = lobby.seats;
   bar.setAttribute('aria-label', 'Вільні місця в лобі');
-  const meta = element('p', 'lobby-type', lobby.local
-    ? 'Твоє лобі'
-    : lobby.reserved ? 'Записано: ' + lobby.reserved : 'Демо-лобі');
+  const label = lobby.local ? 'Локальна чернетка'
+    : lobby.reserved ? 'Твій запис: ' + lobby.reserved
+    : lobby.owned ? 'Твоє лобі'
+    : lobby.shared ? (lobby.seats ? 'Відкрите лобі' : 'Місць немає') : 'Демо-лобі';
+  const meta = element('p', 'lobby-type', label);
   const bottom = element('div', 'lobby-card-footer');
   bottom.append(meta, action);
   card.append(game, title, time);

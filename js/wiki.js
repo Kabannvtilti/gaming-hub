@@ -1,0 +1,70 @@
+import {element} from './lobbies-data.js';
+import {recommendArticles, wikiArticles} from './wiki-recommendations.js';
+
+const articles = [...wikiArticles,
+  {game: 'cs2', topic: 'basics', title: 'Counter-Strike 2: довідник гри',
+    source: 'Counter-Strike Wiki · Fandom', url: 'https://counterstrike.fandom.com/wiki/Counter-Strike_2',
+    summary: 'Основна сторінка гри з посиланнями на режими, карти та спорядження.'},
+  {game: 'valorant', topic: 'basics', title: 'VALORANT: енциклопедія гри',
+    source: 'VALORANT Wiki · Fandom', url: 'https://valorant.fandom.com/wiki/VALORANT',
+    summary: 'Неофіційний довідник агентів, карт, зброї та режимів.'},
+  {game: 'minecraft', topic: 'basics', title: 'Minecraft: перші кроки',
+    source: 'Minecraft Wiki', url: 'https://minecraft.wiki/w/Tutorial%3ABeginner%27s_guide',
+    summary: 'Що зібрати та підготувати у перший день виживання.'},
+  {game: 'valorant', topic: 'basics', title: 'VALORANT: карти',
+    source: 'Riot Games · офіційний сайт', url: 'https://playvalorant.com/en-us/maps/',
+    summary: 'Огляд карт і маршрутів для підготовки до матчу.'}
+];
+const form = document.querySelector('#wiki-filters');
+const results = document.querySelector('#wiki-results');
+const status = document.querySelector('#wiki-status');
+const count = document.querySelector('#wiki-saved-count');
+const key = 'gaming-hub-wiki-saved-v1';
+let saved = new Set();
+try {
+  const entries = JSON.parse(localStorage.getItem(key));
+  if (Array.isArray(entries)) saved = new Set(entries.filter(url => articles.some(article => article.url === url)));
+} catch {}
+
+function render() {
+  const {search, game, topic, saved: savedOnly} = form.elements;
+  const tokens = search.value.toLocaleLowerCase('uk-UA').trim().split(/\s+/).filter(Boolean);
+  const matches = recommendArticles(articles, game.value, topic.value).filter(article => {
+    const haystack = [article.title, article.summary, article.source].join(' ').toLocaleLowerCase('uk-UA');
+    return (!savedOnly.checked || saved.has(article.url)) && tokens.every(token => haystack.includes(token));
+  });
+  count.textContent = String(saved.size);
+  status.textContent = matches.length ? 'Статей знайдено: ' + matches.length : 'За цими фільтрами статей немає.';
+  results.replaceChildren(...matches.map((article, index) => {
+    const card = element('article', 'panel wiki-card');
+    const name = element('h3', '', article.title);
+    const source = element('p', 'eyebrow', article.source);
+    const summary = element('p', 'muted', article.summary);
+    const footer = element('div', 'dialog-actions');
+    const link = element('a', 'lobby-cta', 'Відкрити статтю ↗');
+    link.href = article.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', 'Відкрити «' + article.title + '» у новій вкладці');
+    const marked = saved.has(article.url);
+    const save = element('button', 'button secondary wiki-save', marked ? '★ Збережено' : '☆ Зберегти');
+    save.type = 'button';
+    save.setAttribute('aria-pressed', String(marked));
+    save.setAttribute('aria-label', 'Закладка: ' + article.title);
+    save.addEventListener('click', () => {
+      if (saved.has(article.url)) saved.delete(article.url);
+      else saved.add(article.url);
+      try { localStorage.setItem(key, JSON.stringify([...saved])); } catch {}
+      render();
+      (results.querySelectorAll('.wiki-save')[index] || form.elements.saved).focus();
+    });
+    footer.append(link, save);
+    card.append(source, name, summary, footer);
+    return card;
+  }));
+}
+
+form.addEventListener('input', render);
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('reset', () => queueMicrotask(render));
+render();

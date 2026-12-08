@@ -35,7 +35,7 @@
   </header>
   <main id="main" class="shell inner">
 <div class="section-row board-header">
-  <header class="page-heading"><h1>Підбір команди</h1><p>Знайди місця для своєї групи або створи власне лобі. Створені лобі й записи зберігаються в цьому браузері.</p></header>
+  <header class="page-heading"><h1>Підбір команди</h1><p>Опублікуй лобі для інших гравців або запиши свою групу. Вільні місця оновлюються автоматично.</p></header>
   <button type="button" id="create-lobby" class="button" disabled><span aria-hidden="true">＋</span> Створити лобі</button>
 </div>
 <section class="panel" aria-labelledby="filter-heading">
@@ -46,12 +46,14 @@
     <label>Гравців у групі <input name="size" type="number" inputmode="numeric" min="1" max="6" step="1" required value="1" aria-describedby="size-error"><span id="size-error"></span></label>
   </form>
   <div class="filter-actions"><label class="my-lobbies"><input type="checkbox" id="mine-only"> Мої лобі <span id="mine-count">0</span></label>
+    <label class="my-lobbies"><input type="checkbox" id="show-full"> Показати заповнені</label>
     <button type="button" class="lobby-cta" id="reset-filters">Скинути фільтри</button>
   </div>
   <noscript><p>Для добору лобі потрібен JavaScript.</p></noscript>
 </section>
 <section class="mt-8" aria-labelledby="lobby-list-title">
   <h2 id="lobby-list-title" class="section-title">Доступні лобі</h2>
+  <p class="muted" id="sync-status" role="status">Підключаємо спільну дошку…</p>
   <p id="board-notice" class="board-notice" role="status"></p>
   <p role="status" id="lobby-status" class="muted" aria-live="polite">Завантажуємо каталог…</p>
   <button id="retry" class="button secondary" type="button" hidden>Спробувати знову</button>
@@ -76,13 +78,14 @@
   </form>
   <div class="dialog-actions">
     <button id="share-lobby" type="button" class="lobby-cta">Копіювати посилання</button>
+    <button id="publish-draft" type="button" class="button" hidden>Опублікувати чернетку</button>
     <button id="remove-lobby" type="button" class="button secondary" hidden>Закрити створене лобі</button>
   </div>
   <p id="reservation-status" class="board-notice" role="status"></p>
 </dialog>
 <dialog id="create-dialog" class="lobby-dialog panel" aria-labelledby="create-title">
   <h2 id="create-title">Створити лобі</h2>
-  <p class="muted">Лобі буде доступне в розділі «Мої лобі» у цьому браузері.</p>
+  <p class="muted">Назву, опис та час бачитимуть усі. Керувати лобі можна з цього браузера. Лобі активне до 7 днів.</p>
   <form id="create-form" class="create-form">
     <label>Назва лобі <input name="title" required minlength="3" maxlength="60" placeholder="Наприклад, CS2 після пар"></label>
     <div class="create-grid">

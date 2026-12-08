@@ -146,6 +146,10 @@
   .create-form, .create-grid { display: grid; gap: .7rem; }
   .create-form { margin-top: .75rem; }
   .create-grid { grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); }
+  .wiki-card { display: flex; flex-direction: column; }
+  .wiki-card .dialog-actions { margin-top: auto; padding-top: .9rem; }
+  .wiki-library .section-row .muted { margin-top: .45rem; }
+  #wiki-saved-count { background: var(--bg); border: 1px solid var(--line); border-radius: 100px; padding: .05rem .45rem; }
   @media (prefers-reduced-motion: reduce) {
     .lobby-card { transition: none; }
     .lobby-card:hover, .lobby-card:focus-within { transform: none; }

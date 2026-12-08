@@ -6,6 +6,10 @@
   NODE_VERSION = "24"
   PNPM_VERSION = "11.25.0"
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [[headers]]
   for = "/*"
   [headers.values]
