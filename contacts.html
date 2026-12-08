@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Зворотний зв’язок — Gaming Hub</title>
+  <meta name="description" content="Форма для повідомлень і пропозицій щодо Gaming Hub.">
+  <meta name="theme-color" content="#111024">
+  <link rel="canonical" href="https://gaming-hub-mvp.netlify.app/contacts.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="Gaming Hub">
+  <meta property="og:title" content="Зворотний зв’язок — Gaming Hub">
+  <meta property="og:description" content="Форма для повідомлень і пропозицій щодо Gaming Hub.">
+  <meta property="og:url" content="https://gaming-hub-mvp.netlify.app/contacts.html">
+  <meta property="og:image" content="https://gaming-hub-mvp.netlify.app/assets/images/crew.webp">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="853">
+  <meta property="og:image:alt" content="Орбітальна платформа та команда дослідників">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/feedback.js"></script>
+
+</head>
+<body class="text-slate-950 dark:text-slate-50">
+  <a href="#main" class="skip">До основного вмісту</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html"><img src="assets/images/logo.svg" alt="" width="34" height="34">Gaming<span>Hub</span></a>
+      <nav aria-label="Головна навігація"><a href="index.html">Головна</a><a href="lobbies.html">Лобі</a><a href="wiki.html">Wiki</a><a href="about.html">Про нас</a><a href="contacts.html" aria-current="page">Контакти</a></nav>
+      <button type="button" id="theme-toggle" class="theme" aria-label="Темна тема" aria-pressed="true" hidden><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <main id="main" class="shell inner">
+<header class="page-heading"><h1>Зворотний зв’язок</h1><p>Запропонуй гру для каталогу або повідом про проблему.</p></header>
+<form id="feedback" name="feedback" method="POST" data-netlify="true" netlify-honeypot="nickname" class="panel contact-form" novalidate>
+  <input name="form-name" type="hidden" value="feedback">
+  <p hidden><label>Залиш порожнім <input name="nickname"></label></p>
+  <label for="name">Ім’я</label><input id="name" name="name" required autocomplete="name" minlength="2" maxlength="60" aria-describedby="name-error"><p id="name-error" class="error"></p>
+  <label for="email">Електронна пошта</label><input id="email" type="email" name="email" required autocomplete="email" maxlength="254" aria-describedby="email-error"><p id="email-error" class="error"></p>
+  <label for="message">Повідомлення</label><textarea id="message" name="message" rows="5" minlength="10" maxlength="1000" required aria-describedby="message-error"></textarea><p id="message-error" class="error"></p>
+  <label class="consent"><input type="checkbox" name="consent" value="yes" required aria-describedby="consent-error"> Дозволяю використати адресу для відповіді на моє повідомлення.</label><p id="consent-error" class="error"></p>
+  <button class="button" type="submit" disabled>Надіслати</button><noscript><p>Для перевірки та надсилання потрібен JavaScript.</p></noscript>
+  <p id="form-status" role="status" class="form-status" aria-live="polite"></p>
+</form></main>
+  <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
+</body>
+</html>

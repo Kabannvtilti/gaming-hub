@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Підбір команди — Gaming Hub</title>
+  <meta name="description" content="Добір ігрових лобі за грою, платформою та кількістю гравців.">
+  <meta name="theme-color" content="#111024">
+  <link rel="canonical" href="https://gaming-hub-mvp.netlify.app/lobbies.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="Gaming Hub">
+  <meta property="og:title" content="Підбір команди — Gaming Hub">
+  <meta property="og:description" content="Добір ігрових лобі за грою, платформою та кількістю гравців.">
+  <meta property="og:url" content="https://gaming-hub-mvp.netlify.app/lobbies.html">
+  <meta property="og:image" content="https://gaming-hub-mvp.netlify.app/assets/images/crew.webp">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="853">
+  <meta property="og:image:alt" content="Орбітальна платформа та команда дослідників">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/catalog.js"></script>
+
+</head>
+<body class="text-slate-950 dark:text-slate-50">
+  <a href="#main" class="skip">До основного вмісту</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html"><img src="assets/images/logo.svg" alt="" width="34" height="34">Gaming<span>Hub</span></a>
+      <nav aria-label="Головна навігація"><a href="index.html">Головна</a><a href="lobbies.html" aria-current="page">Лобі</a><a href="wiki.html">Wiki</a><a href="about.html">Про нас</a><a href="contacts.html">Контакти</a></nav>
+      <button type="button" id="theme-toggle" class="theme" aria-label="Темна тема" aria-pressed="true" hidden><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <main id="main" class="shell inner">
+<header class="page-heading"><h1>Підбір команди</h1><p>Вкажи гру, платформу й розмір групи. Каталог містить демонстраційні лобі.</p></header>
+<section class="panel" aria-labelledby="filter-heading">
+  <h2 id="filter-heading">Фільтри лобі</h2>
+  <form id="filters" class="grid gap-4 md:grid-cols-3" novalidate>
+    <label>Гра <select name="game"><option value="any">Усі ігри</option></select></label>
+    <label>Платформа <select name="platform"><option value="any">Усі платформи</option><option value="pc">ПК</option><option value="console">Консоль</option></select></label>
+    <label>Гравців у групі <input name="size" type="number" inputmode="numeric" min="1" max="6" step="1" required value="1" aria-describedby="size-error"><span id="size-error"></span></label>
+  </form>
+  <noscript><p>Для добору лобі потрібен JavaScript.</p></noscript>
+</section>
+<section class="mt-8" aria-labelledby="lobby-list-title">
+  <h2 id="lobby-list-title" class="section-title">Доступні лобі</h2>
+  <p role="status" id="lobby-status" class="muted" aria-live="polite">Завантажуємо каталог…</p>
+  <button id="retry" class="button secondary" type="button" hidden>Спробувати знову</button>
+  <div id="lobby-results" class="grid gap-4 mt-4 md:grid-cols-2 lg:grid-cols-3"></div>
+</section></main>
+  <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
+</body>
+</html>

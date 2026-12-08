@@ -1,0 +1,59 @@
+{
+  "games": {
+    "cs2": "Counter-Strike 2",
+    "dota2": "Dota 2",
+    "minecraft": "Minecraft",
+    "valorant": "Valorant",
+    "apex": "Apex Legends"
+  },
+  "lobbies": [
+    {
+      "id": "dust",
+      "title": "Dust II після пар",
+      "game": "cs2",
+      "platform": "pc",
+      "seats": 2,
+      "detail": "Звичайний режим, тренуємо командні виходи."
+    },
+    {
+      "id": "prime",
+      "title": "Premier квад",
+      "game": "cs2",
+      "platform": "pc",
+      "seats": 4,
+      "detail": "Змагальний режим із голосовою координацією."
+    },
+    {
+      "id": "ancients",
+      "title": "Вечір біля древніх",
+      "game": "dota2",
+      "platform": "pc",
+      "seats": 3,
+      "detail": "Тренування командних сутичок і контролю мапи."
+    },
+    {
+      "id": "survival",
+      "title": "Виживання у вихідні",
+      "game": "minecraft",
+      "platform": "console",
+      "seats": 6,
+      "detail": "Bedrock, спільне будівництво й дослідження."
+    },
+    {
+      "id": "spike",
+      "title": "Spike та командні ролі",
+      "game": "valorant",
+      "platform": "pc",
+      "seats": 4,
+      "detail": "Підбір агентів і відпрацювання взаємодії."
+    },
+    {
+      "id": "ring",
+      "title": "До останнього кільця",
+      "game": "apex",
+      "platform": "console",
+      "seats": 2,
+      "detail": "Звичайний режим, вправляємося у пересуванні."
+    }
+  ]
+}
