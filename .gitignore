@@ -1,5 +1,6 @@
 node_modules/
 .netlify/
+.netlify-bundle/
 .env
 .env.*
 !.env.example

@@ -27,7 +27,7 @@ node serve.mjs
 
 Відкрийте http://127.0.0.1:4173/. Збірка створює п’ять HTML-сторінок зі спільного шаблону, збирає Tailwind і копіює ресурси в dist. Для перегляду вже зібраного артефакту достатньо каталогу dist та HTTP-сервера.
 
-Локальний сервер також підключає `/api/lobbies` зі сховищем у пам’яті. На Netlify запити обробляє `netlify/functions/lobbies.mjs` і спільне сховище Netlify Blobs. Щоб розгорнути спільні лобі, використовуйте збірку з Git або `netlify deploy --prod --dir dist --functions netlify/functions`. Статичний ZIP містить лише інтерфейс.
+Локальний сервер також підключає `/api/lobbies` зі сховищем у пам’яті. На Netlify запити обробляє `netlify/functions/lobbies.mjs` і спільне сховище Netlify Blobs. Збірка готує серверну функцію з залежностями в `.netlify-bundle`. Для ручного релізу після збірки використовуйте `netlify deploy --prod --dir dist --functions .netlify-bundle`. Статичний ZIP містить лише інтерфейс.
 
 ## Файли
 

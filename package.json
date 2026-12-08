@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build-pages.mjs && tailwindcss -c tailwind.config.cjs -i css/input.css -o css/tailwind.css --minify && node publish.mjs",
+    "build": "node build-pages.mjs && tailwindcss -c tailwind.config.cjs -i css/input.css -o css/tailwind.css --minify && node publish.mjs && node bundle-functions.mjs",
     "test": "node --test tests/*.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.0",
     "lighthouse": "^13.6.0",
     "prettier": "^3.9.10",
     "tailwindcss": "3.4.17"
