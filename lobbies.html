@@ -34,7 +34,10 @@
     </div>
   </header>
   <main id="main" class="shell inner">
-<header class="page-heading"><h1>Підбір команди</h1><p>Вкажи гру, платформу й розмір групи. Каталог містить демонстраційні лобі.</p></header>
+<div class="section-row board-header">
+  <header class="page-heading"><h1>Підбір команди</h1><p>Знайди місця для своєї групи або створи власне лобі. Створені лобі й записи зберігаються в цьому браузері.</p></header>
+  <button type="button" id="create-lobby" class="button" disabled><span aria-hidden="true">＋</span> Створити лобі</button>
+</div>
 <section class="panel" aria-labelledby="filter-heading">
   <h2 id="filter-heading">Фільтри лобі</h2>
   <form id="filters" class="grid gap-4 md:grid-cols-3" novalidate>
@@ -42,14 +45,58 @@
     <label>Платформа <select name="platform"><option value="any">Усі платформи</option><option value="pc">ПК</option><option value="console">Консоль</option></select></label>
     <label>Гравців у групі <input name="size" type="number" inputmode="numeric" min="1" max="6" step="1" required value="1" aria-describedby="size-error"><span id="size-error"></span></label>
   </form>
+  <div class="filter-actions"><label class="my-lobbies"><input type="checkbox" id="mine-only"> Мої лобі <span id="mine-count">0</span></label>
+    <button type="button" class="lobby-cta" id="reset-filters">Скинути фільтри</button>
+  </div>
   <noscript><p>Для добору лобі потрібен JavaScript.</p></noscript>
 </section>
 <section class="mt-8" aria-labelledby="lobby-list-title">
   <h2 id="lobby-list-title" class="section-title">Доступні лобі</h2>
+  <p id="board-notice" class="board-notice" role="status"></p>
   <p role="status" id="lobby-status" class="muted" aria-live="polite">Завантажуємо каталог…</p>
   <button id="retry" class="button secondary" type="button" hidden>Спробувати знову</button>
   <div id="lobby-results" class="grid gap-4 mt-4 md:grid-cols-2 lg:grid-cols-3"></div>
-</section></main>
+</section>
+<dialog id="lobby-dialog" class="lobby-dialog panel" aria-labelledby="detail-title">
+  <div class="dialog-top">
+    <p id="detail-game" class="lobby-game"></p>
+    <button id="close-lobby" type="button" class="lobby-cta" aria-label="Закрити деталі">✕</button>
+  </div>
+  <h2 id="detail-title"></h2>
+  <p id="detail-description" class="muted"></p>
+  <dl class="lobby-facts">
+    <div><dt>Час гри</dt><dd id="detail-time"></dd></div>
+    <div><dt>Режим</dt><dd id="detail-mode"></dd></div>
+    <div><dt>Вільні місця</dt><dd id="detail-seats"></dd></div>
+  </dl>
+  <p id="detail-scope" class="muted"></p>
+  <form id="reservation-form" novalidate>
+    <label id="players-field">Скільки вас? <input name="players" type="number" min="1" max="6" step="1" value="1" inputmode="numeric"></label>
+    <button id="reserve-seat" class="button" type="submit">Записати групу</button>
+  </form>
+  <div class="dialog-actions">
+    <button id="share-lobby" type="button" class="lobby-cta">Копіювати посилання</button>
+    <button id="remove-lobby" type="button" class="button secondary" hidden>Закрити створене лобі</button>
+  </div>
+  <p id="reservation-status" class="board-notice" role="status"></p>
+</dialog>
+<dialog id="create-dialog" class="lobby-dialog panel" aria-labelledby="create-title">
+  <h2 id="create-title">Створити лобі</h2>
+  <p class="muted">Лобі буде доступне в розділі «Мої лобі» у цьому браузері.</p>
+  <form id="create-form" class="create-form">
+    <label>Назва лобі <input name="title" required minlength="3" maxlength="60" placeholder="Наприклад, CS2 після пар"></label>
+    <div class="create-grid">
+      <label>Гра <select name="game" required><option value="">Обери гру</option></select></label>
+      <label>Платформа <select name="platform"><option value="pc">ПК</option><option value="console">Консоль</option></select></label>
+      <label>Вільні місця <input name="seats" type="number" min="1" max="6" step="1" value="2" required inputmode="numeric"></label>
+      <label>Режим <select name="mode"><option>Звичайний</option><option>Змагальний</option><option>Кооператив</option></select></label>
+    </div>
+    <label>Час гри <input name="when" type="datetime-local"></label>
+    <label>Опис <textarea name="detail" rows="2" maxlength="180" placeholder="План гри або вимоги до команди"></textarea></label>
+    <p id="create-error" class="error" role="alert"></p>
+    <div class="dialog-actions"><button class="button" type="submit">Зберегти лобі</button><button id="cancel-create" type="button" class="button secondary">Скасувати</button></div>
+  </form>
+</dialog></main>
   <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
 </body>
 </html>

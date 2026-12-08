@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/theme.js"></script>
-
+  <script type="module" src="js/home.js"></script>
 
 </head>
 <body class="text-slate-950 dark:text-slate-50">
@@ -42,6 +42,14 @@
     <p>Збирай групу на наступний матч, добирай лобі за грою та платформою й ділись досвідом українською.</p>
     <div class="actions"><a class="button" href="lobbies.html">Підібрати лобі <span aria-hidden="true">↗</span></a><a class="button secondary" href="wiki.html">Читати Wiki</a></div>
   </div>
+</section>
+<section class="shell featured-section" aria-labelledby="featured-title">
+  <div class="section-row">
+    <div><p class="eyebrow">Добірка Gaming Hub</p><h2 id="featured-title" class="section-title">Наступна гра</h2></div>
+    <a href="lobbies.html" class="button secondary">Усі лобі <span aria-hidden="true">↗</span></a>
+  </div>
+  <p id="featured-status" class="muted">Завантажуємо добірку…</p>
+  <div id="featured-lobbies" class="grid gap-4 md:grid-cols-3"></div>
 </section>
 <section class="shell py-12 md:py-16" aria-labelledby="explore-title">
   <h2 id="explore-title" class="section-title">Усе для спільної гри</h2>
