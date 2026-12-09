@@ -45,7 +45,7 @@ function render() {
     return (!savedOnly.checked || saved.has(article.url)) && tokens.every(token => haystack.includes(token));
   });
   count.textContent = String(saved.size);
-  status.textContent = matches.length ? 'Статей знайдено: ' + matches.length : 'За цими фільтрами статей немає.';
+  status.textContent = matches.length ? 'У бібліотеці Gaming Hub: ' + matches.length : 'У бібліотеці Gaming Hub збігів немає.';
   results.replaceChildren(...matches.map((article, index) => {
     const card = element('article', 'panel wiki-card');
     const name = element('h3', '', article.title);
@@ -91,9 +91,9 @@ form.addEventListener('submit', async event => {
   const extra = topicKeywords[form.elements.topic.value] || '';
   external.hidden = false;
   externalList.replaceChildren();
-  if (game.length < 2) {
-    externalStatus.textContent = 'Введи назву гри для зовнішнього пошуку.';
-    form.elements.game.focus();
+  if (Math.max(game.length,keywords.length,extra.length) < 2) {
+    externalStatus.textContent = 'Введи назву гри або ключові слова.';
+    form.elements.search.focus();
     return;
   }
   externalStatus.textContent = 'Шукаємо статті…';
@@ -105,7 +105,9 @@ form.addEventListener('submit', async event => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message);
     if (signal.aborted) return;
-    externalStatus.textContent = data.results.length ? 'Знайдено статей: ' + data.results.length : 'За цими словами статей не знайдено.';
+    externalStatus.textContent = data.broadened
+      ? 'За всіма словами збігів немає. Показано статті про гру: ' + data.results.length
+      : data.results.length ? 'Знайдено статей: ' + data.results.length : 'За цими словами статей не знайдено.';
     externalList.replaceChildren(...data.results.map(article => {
       const item = element('li', 'panel');
       const link = element('a', 'lobby-cta', article.title);

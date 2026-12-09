@@ -109,7 +109,7 @@ ${heading('Ігрова Wiki', 'Короткі поради, які можна �
   </div>
   <form id="wiki-filters" class="panel wiki-filters">
     <div class="grid gap-4 md:grid-cols-3">
-      <label>Назва гри <input name="game" list="wiki-games" maxlength="100" placeholder="Наприклад, Terraria"><datalist id="wiki-games"><option value="Counter-Strike 2"></option><option value="Dota 2"></option><option value="Minecraft"></option><option value="VALORANT"></option><option value="Apex Legends"></option></datalist></label>
+      <label>Назва гри (необов’язково) <input name="game" list="wiki-games" maxlength="100" placeholder="Наприклад, Terraria"><datalist id="wiki-games"><option value="Counter-Strike 2"></option><option value="Dota 2"></option><option value="Minecraft"></option><option value="VALORANT"></option><option value="Apex Legends"></option></datalist></label>
       <label>Ключові слова <input name="search" type="search" maxlength="100" placeholder="Наприклад, bosses або карти"></label>
       <label>Тема <select name="topic"><option value="any">Усі теми</option><option value="team">Командна гра</option><option value="coop">Спільна гра</option><option value="survival">Виживання</option><option value="basics">Загальний довідник</option></select></label>
     </div>

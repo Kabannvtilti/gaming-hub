@@ -38,8 +38,29 @@ test('registration and login share a profile across sessions and logout revokes 
 test('external wiki combines an arbitrary game name with both keywords and returns article links', async () => {
   const result = await wikiSearch(new Request('https://example.test/api/wiki?game=Terraria&q=Journey%20End'), async endpoint => {
     assert.equal(endpoint.hostname, 'en.wikipedia.org');
-    assert.equal(endpoint.searchParams.get('srsearch'), '"Terraria" "Journey" "End"');
+    assert.equal(endpoint.searchParams.get('srsearch'), '"Terraria" Journey End');
     return Response.json({query:{search:[{pageid:123,title:'Terraria'}]}});
   });
   assert.deepEqual((await result.json()).results.map(row=>row.url),['https://en.wikipedia.org/?curid=123']);
+});
+
+test('wiki accepts keywords without a game and uses English gaming terms if the Ukrainian search is empty', async () => {
+  const result = await wikiSearch(new Request('https://hub.example/api/wiki?q=боси'), async endpoint => {
+    if (endpoint.hostname==='uk.wikipedia.org') {
+      assert.equal(endpoint.searchParams.get('srsearch'),'боси');
+      return Response.json({query:{search:[]}});
+    }
+    assert.equal(endpoint.hostname,'en.wikipedia.org');
+    assert.equal(endpoint.searchParams.get('srsearch'),'bosses');
+    return Response.json({query:{search:[{pageid:123,title:'Boss (video games)'}]}});
+  });
+  assert.equal((await result.json()).results[0].title,'Boss (video games)');
+});
+
+test('wiki labels a broader game-only result when the requested keywords are absent', async () => {
+  const result = await wikiSearch(new Request('https://hub.example/api/wiki?game=Terraria&q=unique'), async endpoint => {
+    const exact = endpoint.searchParams.get('srsearch') === '"Terraria"';
+    return Response.json({query:{search:exact?[{pageid:123,title:'Terraria'}]:[]}});
+  });
+  assert.equal((await result.json()).broadened,true);
 });
