@@ -1,6 +1,6 @@
 import {findTeamMatches} from './widget.js';
 import {sharedLobbies, watchLobbies} from './lobby-api.js';
-import {signedInProfile} from './account.js';
+import {signedInProfile, steamLoginHref} from './account.js';
 import {
   element, fetchLobbies, listLobbies, lobbyCard, onLobbyStorageChange,
   platforms, readLobbyState, schedule, withinSeats, writeLobbyState
@@ -158,8 +158,12 @@ function renderDetails(lobby) {
   reserve.disabled = !lobby.reserved && lobby.seats === 0;
   reserve.textContent = lobby.reserved ? 'Скасувати запис' : lobby.seats ? 'Записати групу' : 'Вільних місць немає';
   document.querySelector('#lobby-profile').textContent = signedInProfile
-    ? 'Ти: ' + signedInProfile.nickname + ' · Steam ID: ' + signedInProfile.steamId
-    : 'Увійди через меню сайту, щоб записатися зі своїм ніком і Steam ID.';
+    ? 'Ти: ' + signedInProfile.nickname + ' · Steam ID: ' + signedInProfile.steamId +
+      (signedInProfile.steamVerified ? ' · Підтверджено Steam' : '')
+    : 'Увійди, щоб записатися зі своїм ніком і Steam ID.';
+  const steamLogin = document.querySelector('#lobby-steam-login');
+  steamLogin.hidden = Boolean(signedInProfile);
+  steamLogin.href = steamLoginHref(location.pathname + '#' + lobby.id);
   const players = lobby.players ?? [];
   document.querySelector('#lobby-players').hidden = !players.length;
   document.querySelector('#lobby-player-list').replaceChildren(...players.map(player =>

@@ -7,7 +7,17 @@ const registration = document.querySelector('#register-fields');
 const submit = document.querySelector('#account-submit');
 const toggle = document.querySelector('#account-switch');
 const logout = document.querySelector('#account-logout');
+const steamLogin = document.querySelector('#account-steam-login');
+const current = new URL(location.href);
+const steamResult = current.searchParams.get('steam');
+if (steamResult) {
+  current.searchParams.delete('steam');
+  history.replaceState(null, '', current.pathname + current.search + current.hash);
+}
 let registering = false;
+
+export const steamLoginHref = path => '/api/steam/start?' + new URLSearchParams({next:path});
+steamLogin.href = steamLoginHref(location.pathname + location.hash);
 
 async function request(input) {
   const response = await fetch('/api/account', {
@@ -40,8 +50,12 @@ function update(value) {
   trigger.textContent = value ? value.nickname : 'Увійти';
   trigger.hidden = false;
   form.hidden = Boolean(value);
+  steamLogin.hidden = Boolean(value);
   document.querySelector('#account-profile').hidden = !value;
-  document.querySelector('#account-player').textContent = value ? value.nickname + ' · Steam ID: ' + value.steamId : '';
+  document.querySelector('#account-player').textContent = value
+    ? value.nickname + ' · Steam ID: ' + value.steamId + (value.steamVerified ? ' · Підтверджено Steam' : '') +
+      (value.steamNicknameAvailable === false ? ' · Steam тимчасово не надав нік' : '')
+    : '';
   window.dispatchEvent(new Event('gaming-hub-profile'));
 }
 
@@ -83,4 +97,10 @@ logout.addEventListener('click', async () => {
     status.textContent = error.message;
   } finally { logout.disabled = false; }
 });
-request().then(update).catch(() => { trigger.hidden = false; });
+request().then(update).catch(() => { trigger.hidden = false; }).finally(() => {
+  if (!['cancel','retry'].includes(steamResult)) return;
+  if (!dialog.open) dialog.showModal();
+  status.textContent = steamResult === 'cancel'
+    ? 'Вхід через Steam скасовано.'
+    : 'Не вдалося завершити вхід через Steam. Спробуй ще раз.';
+});

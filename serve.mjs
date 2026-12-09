@@ -5,6 +5,7 @@ import {Readable} from 'node:stream';
 import {lobbyBoard} from './server/lobby-board.mjs';
 import {accountEndpoint, accountFrom} from './server/accounts.mjs';
 import {wikiSearch} from './server/wiki-search.mjs';
+import {steamEndpoint} from './server/steam-login.mjs';
 
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.txt':'text/plain','.xml':'application/xml'};
@@ -27,14 +28,18 @@ const localStore = {
 };
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://' + request.headers.host);
-  if (['/api/lobbies', '/api/account', '/api/wiki'].includes(url.pathname)) {
+  if (['/api/lobbies', '/api/account', '/api/wiki', '/api/steam/start', '/api/steam/callback'].includes(url.pathname)) {
     const options = {method: request.method, headers: request.headers};
     if (request.method === 'POST') Object.assign(options, {body: Readable.toWeb(request), duplex: 'half'});
     const input = new Request(url, options);
     const result = url.pathname === '/api/account' ? await accountEndpoint(input, localStore, request.socket.remoteAddress)
       : url.pathname === '/api/wiki' ? await wikiSearch(input)
+      : url.pathname.startsWith('/api/steam/') ? await steamEndpoint(input, localStore, {ip: request.socket.remoteAddress})
       : await lobbyBoard(input, localStore, await accountFrom(input, localStore));
-    response.writeHead(result.status, Object.fromEntries(result.headers));
+    const headers = Object.fromEntries(result.headers);
+    const cookies = result.headers.getSetCookie();
+    if (cookies.length) headers['set-cookie'] = cookies;
+    response.writeHead(result.status, headers);
     response.end(Buffer.from(await result.arrayBuffer()));
     return;
   }

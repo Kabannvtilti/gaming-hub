@@ -35,7 +35,16 @@ export async function accountFrom(request, store) {
   return {id: 'account:' + session.username, profile: session.profile};
 }
 
-async function allowed(store, ip) {
+export async function issueAccountSession(request, store, username, publicProfile) {
+  const token = randomBytes(32).toString('hex');
+  const result = await store.setJSON('session-' + hash(token), {
+    username, profile: publicProfile, expires: Date.now() + lifetime * 1000
+  }, {onlyIfNew: true});
+  if (!result.modified) throw new Error('Cannot issue session');
+  return cookie(request, token, lifetime);
+}
+
+export async function allowAccountAttempt(store, ip) {
   if (!ip) return true;
   const now = Date.now();
   const key = 'limit-' + hash(ip);
@@ -68,7 +77,7 @@ export async function accountEndpoint(request, store, ip) {
       return response({profile: null}, 200, cookie(request, '', 0));
     }
     if (!['register','login'].includes(input?.action)) return error('Невідома дія.', 400);
-    if (!await allowed(store, ip)) return error('Забагато спроб. Спробуй за хвилину.', 429);
+    if (!await allowAccountAttempt(store, ip)) return error('Забагато спроб. Спробуй за хвилину.', 429);
     const username = typeof input.username === 'string' ? input.username.trim().toLowerCase() : '';
     const password = input.password;
     if (!usernamePattern.test(username) || typeof password !== 'string' || password.length < 10 || password.length > 128) {
@@ -91,13 +100,9 @@ export async function accountEndpoint(request, store, ip) {
       const computed = await derive(password, account?.salt || 'ffffffffffffffffffffffffffffffff', 64, options);
       if (!account || !timingSafeEqual(computed, Buffer.from(account.secret, 'hex'))) return error('Неправильний логін або пароль.', 401);
     }
-    const token = randomBytes(32).toString('hex');
     const publicProfile = profile(account);
-    const result = await store.setJSON('session-' + hash(token), {
-      username, profile: publicProfile, expires: Date.now() + lifetime * 1000
-    }, {onlyIfNew: true});
-    if (!result.modified) return error('Не вдалося створити сеанс. Спробуй увійти.', 503);
-    return response({profile: publicProfile}, input.action === 'register' ? 201 : 200, cookie(request, token, lifetime));
+    return response({profile: publicProfile}, input.action === 'register' ? 201 : 200,
+      await issueAccountSession(request, store, username, publicProfile));
   } catch (cause) {
     console.error('Account store unavailable:', cause instanceof Error ? cause.name : 'unknown');
     return error('Профіль тимчасово недоступний.', 503);

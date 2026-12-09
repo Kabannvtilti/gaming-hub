@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {steamEndpoint} from '../server/steam-login.mjs';
+import {accountFrom} from '../server/accounts.mjs';
+import {lobbyBoard} from '../server/lobby-board.mjs';
+
+const origin = 'https://hub.example';
+const provider = 'https://steamcommunity.com/openid/login';
+const steamId = '76561197960265729';
+
+function memoryStore() {
+  const data = new Map();
+  let revision = 0;
+  return {
+    async getWithMetadata(key) { return structuredClone(data.get(key) ?? null); },
+    async setJSON(key, value, guard) {
+      const current = data.get(key);
+      if ((guard.onlyIfNew && current) || (guard.onlyIfMatch && current?.etag !== guard.onlyIfMatch)) {
+        return {modified:false};
+      }
+      data.set(key,{data:structuredClone(value),etag:String(++revision)});
+      return {modified:true};
+    },
+    async delete(key) { data.delete(key); }
+  };
+}
+
+async function exchange(store, next='/lobbies#some-id') {
+  const response = await steamEndpoint(new Request(origin+'/api/steam/start?'+new URLSearchParams({next})),store);
+  assert.equal(response.status,303);
+  const location = new URL(response.headers.get('Location'));
+  assert.equal(location.origin + location.pathname,provider);
+  assert.equal(location.searchParams.get('openid.mode'),'checkid_setup');
+  const returnTo = location.searchParams.get('openid.return_to');
+  const callback = new URL(returnTo);
+  const identity = 'https://steamcommunity.com/openid/id/'+steamId;
+  const openId = {
+    ns:'http://specs.openid.net/auth/2.0', mode:'id_res', op_endpoint:provider, claimed_id:identity,
+    identity, return_to:returnTo, response_nonce:new Date().toISOString().replace(/\.\d+Z/,'Z')+'demo',
+    assoc_handle:'test', signed:'op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle',
+    sig:'example'
+  };
+  Object.entries(openId).forEach(([key,value])=>callback.searchParams.set('openid.'+key,value));
+  return {callback, stateCookie:response.headers.get('Set-Cookie').split(';')[0]};
+}
+
+test('verified Steam profile creates the shared account session and flows into the lobby roster', async () => {
+  const store = memoryStore();
+  const {callback,stateCookie} = await exchange(store);
+  const request = new Request(callback,{headers:{Cookie:stateCookie}});
+  const checked = await steamEndpoint(request,store,{fetchSource:async (url, options)=>{
+    if (url===provider) {
+      assert.equal(options.method,'POST');
+      assert.equal(options.body.get('openid.mode'),'check_authentication');
+      return new Response('is_valid:true\n');
+    }
+    assert.equal(url,'https://steamcommunity.com/profiles/'+steamId+'/?xml=1');
+    return new Response('<profile><steamID64>'+steamId+'</steamID64><steamID><![CDATA[Дотер & Co]]></steamID></profile>');
+  }});
+  assert.equal(checked.headers.get('Location'),'/lobbies?steam=ok#some-id');
+  const session = checked.headers.getSetCookie().find(cookie=>cookie.startsWith('gaming_hub_session=')).split(';')[0];
+  const signed = await accountFrom(new Request(origin+'/api/account',{headers:{Cookie:session}}),store);
+  assert.deepEqual(signed.profile,{nickname:'Дотер & Co',steamId,steamVerified:true,steamNicknameAvailable:true});
+  const replay = await steamEndpoint(request,store,{fetchSource:()=>assert.fail('Consumed state must be rejected')});
+  assert.match(replay.headers.get('Location'),/steam=retry/);
+  const board = memoryStore();
+  const id = randomUUID();
+  const call = (payload, account=null) => lobbyBoard(new Request(origin+'/api/lobbies',{
+    method:payload?'POST':'GET',
+    headers:{Authorization:'Bearer '+'a'.repeat(64)},
+    body:payload?JSON.stringify(payload):undefined
+  }),board,account);
+  assert.equal((await call({type:'create',id,title:'Тестовий рейд',detail:'',game:'dota2',
+    platform:'pc',seats:2,mode:'Звичайний',startsAt:0})).status,200);
+  // The Steam session comes from a separate browser and has no legacy guest token.
+  const join = new Request(origin+'/api/lobbies',{method:'POST',body:JSON.stringify({type:'reserve',id,seats:1})});
+  assert.equal((await lobbyBoard(join,board,signed)).status,200);
+  const host = await (await call()).json();
+  assert.deepEqual(host.lobbies[0].players,[{nickname:'Дотер & Co',steamId,size:1}]);
+  assert.equal(host.lobbies[0].seats,1);
+});
+
+test('unbound, unsigned and provider-rejected callbacks never issue a session', async () => {
+  const store = memoryStore();
+  const unbound = await exchange(store,'//external.example/');
+  const noCookie = await steamEndpoint(new Request(unbound.callback),store,{fetchSource:()=>assert.fail('Must check browser state first')});
+  assert.equal(noCookie.headers.get('Location'),'/?steam=retry');
+  const unsigned = await exchange(store);
+  unsigned.callback.searchParams.set('openid.signed','return_to');
+  const failed = await steamEndpoint(new Request(unsigned.callback,{headers:{Cookie:unsigned.stateCookie}}),store,
+    {fetchSource:()=>assert.fail('Unsigned identity must be rejected')});
+  assert.match(failed.headers.get('Location'),/steam=retry/);
+  const denied = await exchange(store);
+  const checked = await steamEndpoint(new Request(denied.callback,{headers:{Cookie:denied.stateCookie}}),store,
+    {fetchSource:async url=>{assert.equal(url,provider);return new Response('is_valid:false\n');}});
+  assert.match(checked.headers.get('Location'),/steam=retry/);
+  assert.equal(checked.headers.getSetCookie().some(x=>x.startsWith('gaming_hub_session=')),false);
+});

@@ -68,6 +68,7 @@ const pages = [
   </dl>
   <p id="detail-scope" class="muted"></p>
   <p id="lobby-profile" class="board-notice"></p>
+  <a href="/api/steam/start?next=%2Flobbies" id="lobby-steam-login" class="button secondary" hidden>Увійти через Steam</a>
   <section id="lobby-players" hidden>
     <h3>Гравці із записом</h3><ul id="lobby-player-list"></ul>
   </section>
@@ -222,6 +223,7 @@ const template = (file, label, title, intro, main, module) => `<!doctype html>
   <main id="main"${file === home ? '' : ' class="shell inner"'}>${main}</main>
   <dialog id="account-dialog" class="panel lobby-dialog" aria-labelledby="account-title">
     <div class="dialog-top"><h2 id="account-title">Акаунт Gaming Hub</h2><button id="close-account" class="lobby-cta" type="button" aria-label="Закрити акаунт">✕</button></div>
+    <a href="/api/steam/start" id="account-steam-login" class="button secondary">Увійти через Steam</a>
     <form id="account-form" class="create-form" method="dialog">
       <label>Логін <input name="username" autocomplete="username" minlength="3" maxlength="24" required></label>
       <label>Пароль <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
