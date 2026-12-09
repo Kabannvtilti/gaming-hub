@@ -1,5 +1,6 @@
 import {createHash, randomBytes, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
+import {linkedAccount} from './steam-links.mjs';
 
 const derive = promisify(scrypt);
 const usernamePattern = /^[a-z0-9_]{3,24}$/;
@@ -27,12 +28,32 @@ function cookie(request, token, age) {
   return cookieName + '=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + age + secure;
 }
 
-export async function accountFrom(request, store) {
+async function activeSession(request, store) {
   const key = sessionKey(request);
   if (!key) return null;
   const session = (await read(store, key))?.data;
   if (!session || session.expires <= Date.now()) return null;
-  return {id: 'account:' + session.username, profile: session.profile};
+  return {key, ...session};
+}
+
+export async function passwordSessionFrom(request, store) {
+  const session = await activeSession(request,store);
+  return session && usernamePattern.test(session.username)
+    ? {key:session.key, username:session.username} : null;
+}
+
+async function resolvedAccount(store, username, sessionProfile) {
+  const link = await linkedAccount(store,username);
+  if (!link) return {id:'account:' + username, profile:sessionProfile};
+  const steamUsername = 'steam:' + link.profile.steamId;
+  const currentProfile = username === steamUsername && sessionProfile.steamNicknameAvailable
+    ? sessionProfile : link.profile;
+  return {id:'account:' + link.username, aliases:['account:' + steamUsername], profile:currentProfile};
+}
+
+export async function accountFrom(request, store) {
+  const session = await activeSession(request,store);
+  return session ? resolvedAccount(store,session.username,session.profile) : null;
 }
 
 export async function issueAccountSession(request, store, username, publicProfile) {
@@ -101,7 +122,7 @@ export async function accountEndpoint(request, store, ip) {
       if (!account || !timingSafeEqual(computed, Buffer.from(account.secret, 'hex'))) return error('Неправильний логін або пароль.', 401);
     }
     const publicProfile = profile(account);
-    return response({profile: publicProfile}, input.action === 'register' ? 201 : 200,
+    return response({profile: (await resolvedAccount(store,username,publicProfile)).profile}, input.action === 'register' ? 201 : 200,
       await issueAccountSession(request, store, username, publicProfile));
   } catch (cause) {
     console.error('Account store unavailable:', cause instanceof Error ? cause.name : 'unknown');

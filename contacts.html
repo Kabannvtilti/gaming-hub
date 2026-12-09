@@ -60,7 +60,14 @@
       </div>
       <div class="dialog-actions"><button id="account-submit" class="button" type="submit">Увійти</button><button id="account-switch" class="lobby-cta" type="button">Створити акаунт</button></div>
     </form>
-    <div id="account-profile" hidden><p id="account-player"></p><button class="button secondary mt-4" type="button" id="account-logout">Вийти</button></div>
+    <div id="account-profile" hidden>
+      <p id="account-player"></p>
+      <form id="account-steam-link" class="mt-4" method="post" action="/api/steam/link" hidden>
+        <button class="button" type="submit">Прив’язати Steam</button>
+        <p class="muted mt-2">Після прив’язки твій акаунт, лобі та записи будуть доступні й через вхід зі Steam.</p>
+      </form>
+      <button class="button secondary mt-4" type="button" id="account-logout">Вийти</button>
+    </div>
     <p id="account-status" class="board-notice" role="status"></p>
   </dialog>
   <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>

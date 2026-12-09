@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {steamEndpoint} from '../server/steam-login.mjs';
-import {accountFrom} from '../server/accounts.mjs';
+import {accountFrom, issueAccountSession} from '../server/accounts.mjs';
 import {lobbyBoard} from '../server/lobby-board.mjs';
 
 const origin = 'https://hub.example';
@@ -26,8 +26,10 @@ function memoryStore() {
   };
 }
 
-async function exchange(store, next='/lobbies#some-id') {
-  const response = await steamEndpoint(new Request(origin+'/api/steam/start?'+new URLSearchParams({next})),store);
+async function exchange(store, next='/lobbies#some-id', accountCookie) {
+  const path = accountCookie ? '/api/steam/link' : '/api/steam/start';
+  const options = accountCookie ? {method:'POST',headers:{Origin:origin,Cookie:accountCookie}} : {};
+  const response = await steamEndpoint(new Request(origin+path+'?'+new URLSearchParams({next}),options),store);
   assert.equal(response.status,303);
   const location = new URL(response.headers.get('Location'));
   assert.equal(location.origin + location.pathname,provider);
@@ -44,6 +46,76 @@ async function exchange(store, next='/lobbies#some-id') {
   Object.entries(openId).forEach(([key,value])=>callback.searchParams.set('openid.'+key,value));
   return {callback, stateCookie:response.headers.get('Set-Cookie').split(';')[0]};
 }
+
+const exampleSteam = async url => url === provider
+  ? new Response('is_valid:true\n')
+  : new Response('<profile><steamID64>'+steamId+'</steamID64><steamID><![CDATA[Нік зі Steam]]></steamID></profile>');
+
+test('linking preserves both account histories and allows Steam login from a separate browser', async () => {
+  const accounts = memoryStore();
+  const board = memoryStore();
+  const request = new Request(origin+'/api/account');
+  const local = (await issueAccountSession(request,accounts,'pilot',{nickname:'Пілот',steamId})).split(';')[0];
+  const steam = (await issueAccountSession(request,accounts,'steam:'+steamId,{
+    nickname:'Нік зі Steam',steamId,steamVerified:true,steamNicknameAvailable:true
+  })).split(';')[0];
+  const profile = cookie => accountFrom(new Request(origin+'/api/account',{headers:{Cookie:cookie}}),accounts);
+  const call = (account,command) => lobbyBoard(new Request(origin+'/api/lobbies',{
+    method:command?'POST':'GET', body:command?JSON.stringify(command):undefined
+  }),board,account);
+  const make = (id,title) => ({type:'create',id,title,detail:'',game:'dota2',platform:'pc',seats:3,mode:'Звичайний',startsAt:0});
+  const ownedLocal = randomUUID();
+  const ownedSteam = randomUUID();
+  const thirdParty = randomUUID();
+  const oldLocal = await profile(local);
+  const oldSteam = await profile(steam);
+  for (const [user,id,title] of [[oldLocal,ownedLocal,'Місцеве лобі'],[oldSteam,ownedSteam,'Лобі Steam'],[{id:'guest'},thirdParty,'Чуже лобі']]) {
+    assert.ok((await call(user,make(id,title))).ok);
+  }
+  assert.ok((await call(oldLocal,{type:'reserve',id:thirdParty,seats:1})).ok);
+  assert.ok((await call(oldSteam,{type:'reserve',id:thirdParty,seats:1})).ok);
+  const pending = await exchange(accounts,'/lobbies',local);
+  const linked = await steamEndpoint(new Request(pending.callback,{headers:{Cookie:local+'; '+pending.stateCookie}}),
+    accounts,{fetchSource:exampleSteam});
+  assert.equal(linked.headers.get('Location'),'/lobbies?steam=linked');
+  const login = await exchange(accounts,'/lobbies');
+  const returned = await steamEndpoint(new Request(login.callback,{headers:{Cookie:login.stateCookie}}),accounts,{fetchSource:exampleSteam});
+  const fresh = returned.headers.getSetCookie().find(x=>x.startsWith('gaming_hub_session=')).split(';')[0];
+  for (const cookie of [local,steam,fresh]) {
+    const account = await profile(cookie);
+    assert.equal(account.id,'account:pilot');
+    assert.equal(account.profile.nickname,'Нік зі Steam');
+    const {lobbies} = await (await call(account)).json();
+    assert.deepEqual(lobbies.filter(item=>item.owned).map(item=>item.id).sort(),[ownedLocal,ownedSteam].sort());
+    assert.equal(lobbies.find(item=>item.id===thirdParty).reserved,2);
+  }
+  assert.ok((await call(await profile(fresh),{type:'cancel',id:thirdParty})).ok);
+  const after = (await (await call(await profile(local))).json()).lobbies.find(item=>item.id===thirdParty);
+  assert.equal(after.seats,3);
+  assert.equal(after.reserved,0);
+
+  const other = (await issueAccountSession(request,accounts,'other',{nickname:'Інший',steamId})).split(';')[0];
+  const conflict = await exchange(accounts,'/lobbies',other);
+  const replaced = await steamEndpoint(new Request(conflict.callback,{headers:{Cookie:other+'; '+conflict.stateCookie}}),
+    accounts,{fetchSource:exampleSteam});
+  assert.equal(replaced.headers.get('Location'),'/lobbies?steam=link-conflict');
+  assert.equal((await profile(other)).id,'account:other');
+});
+
+test('Steam linking is bound to the original password session and rejects a foreign origin', async () => {
+  const accounts = memoryStore();
+  const request = new Request(origin+'/api/account');
+  const original = (await issueAccountSession(request,accounts,'pilot',{nickname:'Пілот',steamId})).split(';')[0];
+  const second = (await issueAccountSession(request,accounts,'pilot',{nickname:'Пілот',steamId})).split(';')[0];
+  const forbidden = await steamEndpoint(new Request(origin+'/api/steam/link',{
+    method:'POST',headers:{Origin:'https://external.example',Cookie:original}
+  }),accounts);
+  assert.equal(forbidden.status,403);
+  const flow = await exchange(accounts,'/lobbies',original);
+  const result = await steamEndpoint(new Request(flow.callback,{headers:{Cookie:second+'; '+flow.stateCookie}}),
+    accounts,{fetchSource:()=>assert.fail('Must bind the callback to the initiating session')});
+  assert.equal(result.headers.get('Location'),'/lobbies?steam=link-login');
+});
 
 test('verified Steam profile creates the shared account session and flows into the lobby roster', async () => {
   const store = memoryStore();

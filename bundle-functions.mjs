@@ -13,7 +13,7 @@ await build({
 });
 await writeFile(directory + '/lobbies.mjs', [
   "import handler from './bundled-handler.mjs';",
-  "export const config = {path: ['/api/lobbies', '/api/account', '/api/wiki', '/api/steam/start', '/api/steam/callback']};",
+  "export const config = {path: ['/api/lobbies', '/api/account', '/api/wiki', '/api/steam/start', '/api/steam/link', '/api/steam/callback']};",
   'export default handler;',
   ''
 ].join('\n'));

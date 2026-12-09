@@ -82,7 +82,7 @@ function mutate(items, action, identities, account, now) {
 }
 
 export async function lobbyBoard(request, store, account = null) {
-  const identities = [account?.id, visitor(request)].filter(Boolean);
+  const identities = [...new Set([account?.id, ...(account?.aliases ?? []), visitor(request)].filter(Boolean))];
   if (request.method !== 'GET' && request.method !== 'POST') return error('Метод не підтримується.', 405);
   try {
     const now = Date.now();

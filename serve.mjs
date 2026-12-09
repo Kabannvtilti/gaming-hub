@@ -28,7 +28,7 @@ const localStore = {
 };
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://' + request.headers.host);
-  if (['/api/lobbies', '/api/account', '/api/wiki', '/api/steam/start', '/api/steam/callback'].includes(url.pathname)) {
+  if (['/api/lobbies', '/api/account', '/api/wiki'].includes(url.pathname) || url.pathname.startsWith('/api/steam/')) {
     const options = {method: request.method, headers: request.headers};
     if (request.method === 'POST') Object.assign(options, {body: Readable.toWeb(request), duplex: 'half'});
     const input = new Request(url, options);

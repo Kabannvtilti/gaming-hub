@@ -8,6 +8,7 @@ const submit = document.querySelector('#account-submit');
 const toggle = document.querySelector('#account-switch');
 const logout = document.querySelector('#account-logout');
 const steamLogin = document.querySelector('#account-steam-login');
+const steamLink = document.querySelector('#account-steam-link');
 const current = new URL(location.href);
 const steamResult = current.searchParams.get('steam');
 if (steamResult) {
@@ -18,6 +19,7 @@ let registering = false;
 
 export const steamLoginHref = path => '/api/steam/start?' + new URLSearchParams({next:path});
 steamLogin.href = steamLoginHref(location.pathname + location.hash);
+steamLink.action = '/api/steam/link?' + new URLSearchParams({next:location.pathname + location.hash});
 
 async function request(input) {
   const response = await fetch('/api/account', {
@@ -51,6 +53,7 @@ function update(value) {
   trigger.hidden = false;
   form.hidden = Boolean(value);
   steamLogin.hidden = Boolean(value);
+  steamLink.hidden = !value || Boolean(value.steamVerified);
   document.querySelector('#account-profile').hidden = !value;
   document.querySelector('#account-player').textContent = value
     ? value.nickname + ' · Steam ID: ' + value.steamId + (value.steamVerified ? ' · Підтверджено Steam' : '') +
@@ -97,10 +100,15 @@ logout.addEventListener('click', async () => {
     status.textContent = error.message;
   } finally { logout.disabled = false; }
 });
+const steamMessages = {
+  cancel:'Вхід або прив’язку через Steam скасовано.',
+  retry:'Не вдалося завершити дію через Steam. Спробуй ще раз.',
+  linked:'Steam прив’язано. Твої лобі та записи доступні через обидва способи входу.',
+  'link-login':'Увійди у свій парольний акаунт Gaming Hub, щоб прив’язати Steam.',
+  'link-conflict':'Цей Steam або твій акаунт Gaming Hub уже має іншу прив’язку.'
+};
 request().then(update).catch(() => { trigger.hidden = false; }).finally(() => {
-  if (!['cancel','retry'].includes(steamResult)) return;
+  if (!Object.hasOwn(steamMessages,steamResult)) return;
   if (!dialog.open) dialog.showModal();
-  status.textContent = steamResult === 'cancel'
-    ? 'Вхід через Steam скасовано.'
-    : 'Не вдалося завершити вхід через Steam. Спробуй ще раз.';
+  status.textContent = steamMessages[steamResult];
 });

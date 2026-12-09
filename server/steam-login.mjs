@@ -1,5 +1,6 @@
 import {createHash, randomBytes} from 'node:crypto';
-import {allowAccountAttempt, issueAccountSession} from './accounts.mjs';
+import {allowAccountAttempt, issueAccountSession, passwordSessionFrom} from './accounts.mjs';
+import {attachSteam} from './steam-links.mjs';
 
 const endpoint = 'https://steamcommunity.com/openid/login';
 const namespace = 'http://specs.openid.net/auth/2.0';
@@ -93,14 +94,22 @@ async function verifiedIdentity(params, returnTo, fetchSource) {
 export async function steamEndpoint(request, store, {ip, fetchSource = fetch} = {}) {
   const url = new URL(request.url);
   const clearState = stateCookie(request,'',0);
-  if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+  const linking = url.pathname === '/api/steam/link';
+  const allowedMethod = linking ? 'POST' : 'GET';
+  if (request.method !== allowedMethod) return new Response(null,{status:405,headers:{Allow:allowedMethod}});
   let next = '/';
   try {
-    if (url.pathname === '/api/steam/start') {
+    if (url.pathname === '/api/steam/start' || linking) {
       next = nextPath(url.searchParams.get('next'),url.origin);
+      let linkSession;
+      if (linking) {
+        if (request.headers.get('Origin') !== url.origin) return new Response(null,{status:403});
+        linkSession = await passwordSessionFrom(request,store);
+        if (!linkSession) return redirect(landing(url.origin,next,'link-login'));
+      }
       if (!await allowAccountAttempt(store,ip)) return redirect(landing(url.origin,next,'retry'));
       const state = randomBytes(32).toString('hex');
-      const saved = await store.setJSON(stateKey(state),{next, expires:Date.now()+nonceLifetime},{onlyIfNew:true});
+      const saved = await store.setJSON(stateKey(state),{next, linkSession, expires:Date.now()+nonceLifetime},{onlyIfNew:true});
       if (!saved.modified) throw new Error('Cannot start Steam login');
       const login = new URL(endpoint);
       login.search = new URLSearchParams({
@@ -121,6 +130,12 @@ export async function steamEndpoint(request, store, {ip, fetchSource = fetch} = 
       return redirect(landing(url.origin,next,'retry'),[clearState]);
     }
     next = nextPath(pending.data.next,url.origin);
+    if (pending.data.linkSession) {
+      const current = await passwordSessionFrom(request,store);
+      if (current?.key !== pending.data.linkSession.key || current.username !== pending.data.linkSession.username) {
+        return redirect(landing(url.origin,next,'link-login'),[clearState]);
+      }
+    }
     const claimed = await store.setJSON(key,{...pending.data,used:true},{onlyIfMatch:pending.etag});
     if (!claimed.modified) return redirect(landing(url.origin,next,'retry'),[clearState]);
     await store.delete(key);
@@ -130,6 +145,14 @@ export async function steamEndpoint(request, store, {ip, fetchSource = fetch} = 
     const steamId = await verifiedIdentity(url.searchParams,callbackUrl(url.origin,state),fetchSource);
     if (!steamId) return redirect(landing(url.origin,next,'retry'),[clearState]);
     const profile = await steamProfile(steamId,fetchSource);
+    if (pending.data.linkSession) {
+      const current = await passwordSessionFrom(request,store);
+      if (current?.key !== pending.data.linkSession.key) {
+        return redirect(landing(url.origin,next,'link-login'),[clearState]);
+      }
+      const outcome = await attachSteam(store,pending.data.linkSession.username,profile);
+      return redirect(landing(url.origin,next,outcome === 'linked' ? 'linked' : 'link-conflict'),[clearState]);
+    }
     const cookie = await issueAccountSession(request,store,'steam:'+steamId,profile);
     return redirect(landing(url.origin,next,'ok'),[clearState,cookie]);
   } catch {
