@@ -1,5 +1,6 @@
 import {findTeamMatches} from './widget.js';
 import {sharedLobbies, watchLobbies} from './lobby-api.js';
+import {signedInProfile} from './account.js';
 import {
   element, fetchLobbies, listLobbies, lobbyCard, onLobbyStorageChange,
   platforms, readLobbyState, schedule, withinSeats, writeLobbyState
@@ -104,9 +105,16 @@ function render() {
   const personal = lobbies.filter(lobby => lobby.local || lobby.owned || lobby.reserved);
   document.querySelector('#lobby-list-title').textContent = mine.checked ? 'Мої лобі' : 'Доступні лобі';
   mineCount.textContent = String(personal.length);
-  let found = mine.checked
-    ? {matches: personal, message: personal.length ? 'Твої лобі та записи: ' + personal.length : 'Тут з’являться створені лобі й твої записи.'}
-    : findTeamMatches(lobbies, game.value, platform.value, size.value);
+  const candidates = mine.checked
+    ? personal.map(lobby => ({...lobby, availableForFilter: lobby.seats + lobby.reserved}))
+    : lobbies;
+  let found = findTeamMatches(candidates.map(lobby => ({...lobby, seats: lobby.availableForFilter ?? lobby.seats})),
+    game.value, platform.value, size.value);
+  found.matches = found.matches.map(lobby => lobby.availableForFilter === undefined
+    ? lobby : {...lobby, seats: lobby.availableForFilter - lobby.reserved});
+  if (mine.checked && !personal.length && !found.sizeError) {
+    found.message = 'Тут з’являться створені лобі й твої записи.';
+  }
   if (!mine.checked && document.querySelector('#show-full').checked && !found.sizeError) {
     const full = lobbies.filter(lobby => lobby.shared && !lobby.seats &&
       (game.value === 'any' || lobby.game === game.value) &&
@@ -137,7 +145,7 @@ function renderDetails(lobby) {
   document.querySelector('#detail-seats').textContent = lobby.local ? String(lobby.total) : lobby.seats + ' із ' + lobby.total;
   document.querySelector('#detail-scope').textContent = lobby.local
     ? 'Чернетка з попередньої версії. Ти можеш опублікувати її на спільній дошці.'
-    : lobby.shared ? 'Спільне лобі. Цей браузер запам’ятовує твій запис.'
+    : lobby.shared ? 'Спільне лобі. Записи синхронізуються між пристроями.'
     : 'Демо-лобі. Запис і кількість місць змінюються лише в цьому браузері.';
   detailForm.hidden = lobby.local || lobby.owned;
   share.hidden = lobby.local;
@@ -149,6 +157,13 @@ function renderDetails(lobby) {
   group.max = Math.max(1, lobby.seats);
   reserve.disabled = !lobby.reserved && lobby.seats === 0;
   reserve.textContent = lobby.reserved ? 'Скасувати запис' : lobby.seats ? 'Записати групу' : 'Вільних місць немає';
+  document.querySelector('#lobby-profile').textContent = signedInProfile
+    ? 'Ти: ' + signedInProfile.nickname + ' · Steam ID: ' + signedInProfile.steamId
+    : 'Увійди через меню сайту, щоб записатися зі своїм ніком і Steam ID.';
+  const players = lobby.players ?? [];
+  document.querySelector('#lobby-players').hidden = !players.length;
+  document.querySelector('#lobby-player-list').replaceChildren(...players.map(player =>
+    element('li', '', player.nickname + ' · Steam ID: ' + player.steamId + (player.size > 1 ? ' · місць: ' + player.size : ''))));
 }
 
 function showLobby(id, trigger) {
@@ -327,7 +342,6 @@ async function load() {
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', () => {
-  mine.checked = false;
   render();
 });
 mine.addEventListener('change', render);
@@ -340,6 +354,10 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
 document.querySelector('#show-full').addEventListener('change', render);
 retry.addEventListener('click', load);
 window.addEventListener('hashchange', openLinkedLobby);
+window.addEventListener('gaming-hub-profile', () => {
+  if (catalog) syncDetails();
+  refresh();
+});
 onLobbyStorageChange(() => {
   state = readLobbyState();
   persistent = true;

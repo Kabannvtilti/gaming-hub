@@ -67,6 +67,10 @@ const pages = [
     <div><dt>Вільні місця</dt><dd id="detail-seats"></dd></div>
   </dl>
   <p id="detail-scope" class="muted"></p>
+  <p id="lobby-profile" class="board-notice"></p>
+  <section id="lobby-players" hidden>
+    <h3>Гравці із записом</h3><ul id="lobby-player-list"></ul>
+  </section>
   <form id="reservation-form" novalidate>
     <label id="players-field">Скільки вас? <input name="players" type="number" min="1" max="6" step="1" value="1" inputmode="numeric"></label>
     <button id="reserve-seat" class="button" type="submit">Записати групу</button>
@@ -80,7 +84,7 @@ const pages = [
 </dialog>
 <dialog id="create-dialog" class="lobby-dialog panel" aria-labelledby="create-title">
   <h2 id="create-title">Створити лобі</h2>
-  <p class="muted">Назву, опис та час бачитимуть усі. Керувати лобі можна з цього браузера. Лобі активне до 7 днів.</p>
+  <p class="muted">Назву, опис та час бачитимуть усі. В акаунті лобі можна закрити з різних пристроїв. Гість керує своїм лобі з браузера, де його створив. Лобі активне до 7 днів.</p>
   <form id="create-form" class="create-form">
     <label>Назва лобі <input name="title" required minlength="3" maxlength="60" placeholder="Наприклад, CS2 після пар"></label>
     <div class="create-grid">
@@ -104,17 +108,23 @@ ${heading('Ігрова Wiki', 'Короткі поради, які можна �
   </div>
   <form id="wiki-filters" class="panel wiki-filters">
     <div class="grid gap-4 md:grid-cols-3">
-      <label>Пошук <input name="search" type="search" maxlength="100" placeholder="Агенти, виживання, CS2…"></label>
-      <label>Гра <select name="game"><option value="any">Усі ігри</option><option value="cs2">Counter-Strike 2</option><option value="dota2">Dota 2</option><option value="minecraft">Minecraft</option><option value="valorant">VALORANT</option><option value="apex">Apex Legends</option></select></label>
+      <label>Назва гри <input name="game" list="wiki-games" maxlength="100" placeholder="Наприклад, Terraria"><datalist id="wiki-games"><option value="Counter-Strike 2"></option><option value="Dota 2"></option><option value="Minecraft"></option><option value="VALORANT"></option><option value="Apex Legends"></option></datalist></label>
+      <label>Ключові слова <input name="search" type="search" maxlength="100" placeholder="Наприклад, bosses або карти"></label>
       <label>Тема <select name="topic"><option value="any">Усі теми</option><option value="team">Командна гра</option><option value="coop">Спільна гра</option><option value="survival">Виживання</option><option value="basics">Загальний довідник</option></select></label>
     </div>
     <div class="filter-actions">
       <label class="my-lobbies"><input name="saved" type="checkbox"> Збережені статті <span id="wiki-saved-count">0</span></label>
+      <button class="button" type="submit">Шукати у Вікіпедії</button>
       <button class="lobby-cta" type="reset">Скинути фільтри</button>
     </div>
   </form>
   <p id="wiki-status" class="muted mt-4" role="status"></p>
   <div id="wiki-results" class="grid gap-4 mt-4 md:grid-cols-2"></div>
+  <section id="wiki-external" class="mt-8" aria-labelledby="wiki-external-title" hidden>
+    <h3 id="wiki-external-title" class="section-title">Результати з Вікіпедії</h3>
+    <p id="wiki-external-status" class="muted" role="status"></p>
+    <ul id="wiki-external-list" class="grid gap-4 mt-4 md:grid-cols-2"></ul>
+  </section>
 </section>
 <section class="mt-12" aria-labelledby="wiki-hub-tips">
   <h2 class="section-title" id="wiki-hub-tips">Поради Gaming Hub</h2>
@@ -195,6 +205,7 @@ const template = (file, label, title, intro, main, module) => `<!doctype html>
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/theme.js"></script>
+  <script type="module" src="js/account.js"></script>
   ${module ? `<script type="module" src="js/${module}"></script>` : ''}
   ${file === 'about.html' ? '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' : ''}
 </head>
@@ -204,10 +215,26 @@ const template = (file, label, title, intro, main, module) => `<!doctype html>
     <div class="shell header-inner">
       <a class="brand" href="index.html"><img src="assets/images/logo.svg" alt="" width="34" height="34">Gaming<span>Hub</span></a>
       <nav aria-label="Головна навігація">${pages.map(([url, name]) => '<a href="' + url + '"' + (url === file ? ' aria-current="page"' : '') + '>' + name + '</a>').join('')}</nav>
+      <button type="button" id="open-account" class="button secondary" hidden>Увійти</button>
       <button type="button" id="theme-toggle" class="theme" aria-label="Темна тема" aria-pressed="true" hidden><span aria-hidden="true">☾</span></button>
     </div>
   </header>
   <main id="main"${file === home ? '' : ' class="shell inner"'}>${main}</main>
+  <dialog id="account-dialog" class="panel lobby-dialog" aria-labelledby="account-title">
+    <div class="dialog-top"><h2 id="account-title">Акаунт Gaming Hub</h2><button id="close-account" class="lobby-cta" type="button" aria-label="Закрити акаунт">✕</button></div>
+    <form id="account-form" class="create-form" method="dialog">
+      <label>Логін <input name="username" autocomplete="username" minlength="3" maxlength="24" required></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+      <div id="register-fields" class="create-form" hidden>
+        <label>Нік <input name="nickname" autocomplete="nickname" minlength="2" maxlength="32"></label>
+        <label>SteamID64 <input name="steamId" inputmode="numeric" minlength="17" maxlength="17" pattern="[0-9]{17}"></label>
+        <p class="muted">Після запису у спільне лобі твій нік і Steam ID бачать інші гравці.</p>
+      </div>
+      <div class="dialog-actions"><button id="account-submit" class="button" type="submit">Увійти</button><button id="account-switch" class="lobby-cta" type="button">Створити акаунт</button></div>
+    </form>
+    <div id="account-profile" hidden><p id="account-player"></p><button class="button secondary mt-4" type="button" id="account-logout">Вийти</button></div>
+    <p id="account-status" class="board-notice" role="status"></p>
+  </dialog>
   <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
 </body>
 </html>

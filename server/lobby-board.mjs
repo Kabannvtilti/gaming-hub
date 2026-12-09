@@ -18,23 +18,28 @@ function visitor(request) {
   return token && createHash('sha256').update(token).digest('hex');
 }
 
-function publicLobbies(items, person) {
+const seatsIn = entry => typeof entry === 'number' ? entry : entry?.size ?? 0;
+
+function publicLobbies(items, identities) {
   return items.map(({owner, roster, expiresAt, ...lobby}) => ({
     ...lobby,
     shared: true,
     total: lobby.seats,
-    seats: lobby.seats - Object.values(roster).reduce((sum, size) => sum + size, 0),
-    reserved: roster[person] ?? 0,
-    owned: owner === person
+    seats: lobby.seats - Object.values(roster).reduce((sum, entry) => sum + seatsIn(entry), 0),
+    reserved: identities.reduce((sum, id) => sum + seatsIn(roster[id]), 0),
+    owned: identities.includes(owner),
+    players: Object.values(roster).filter(entry => entry?.profile)
+      .map(entry => ({nickname: entry.profile.nickname, steamId: entry.profile.steamId, size: entry.size}))
   }));
 }
 
-function mutate(items, action, person, now) {
+function mutate(items, action, identities, account, now) {
+  const [person] = identities;
   if (!action || !uuid.test(action.id ?? '')) return {error: 'Некоректний ідентифікатор лобі.', status: 400};
   const {id} = action;
   const lobby = items.find(item => item.id === id);
   if (action.type === 'create') {
-    if (lobby?.owner === person) return {changed: false};
+    if (lobby && identities.includes(lobby.owner)) return {changed: false};
     if (lobby) return {error: 'Цей ідентифікатор уже зайнятий.', status: 409};
     const {title, detail, game, platform, seats, startsAt, mode} = action;
     const name = typeof title === 'string' ? title.trim() : '';
@@ -54,29 +59,30 @@ function mutate(items, action, person, now) {
   if (!['close', 'reserve', 'cancel'].includes(action.type)) return {error: 'Невідома дія.', status: 400};
   if (!lobby) return {error: 'Це лобі вже закрили або воно більше не доступне.', status: 404};
   if (action.type === 'close') {
-    if (lobby.owner !== person) return {error: 'Закрити лобі може лише його автор.', status: 403};
+    if (!identities.includes(lobby.owner)) return {error: 'Закрити лобі може лише його автор.', status: 403};
     items.splice(items.indexOf(lobby), 1);
     return {changed: true};
   }
   if (action.type === 'cancel') {
-    if (!lobby.roster[person]) return {changed: false};
-    delete lobby.roster[person];
-    return {changed: true};
+    const entries = identities.filter(id => lobby.roster[id]);
+    entries.forEach(id => delete lobby.roster[id]);
+    return {changed: entries.length > 0};
   }
-  if (lobby.owner === person) return {error: 'Ці місця призначені для запрошених гравців.', status: 403};
+  if (identities.includes(lobby.owner)) return {error: 'Ці місця призначені для запрошених гравців.', status: 403};
   if (!validSeats(action.seats)) return {error: 'Кількість гравців має бути від 1 до 6.', status: 400};
-  if (lobby.roster[person] === action.seats) return {changed: false};
+  if (seatsIn(lobby.roster[person]) === action.seats && !identities.slice(1).some(id => lobby.roster[id])) return {changed: false};
   const otherSeats = Object.entries(lobby.roster).reduce((sum, [member, size]) =>
-    member === person ? sum : sum + size, 0);
+    identities.includes(member) ? sum : sum + seatsIn(size), 0);
   if (lobby.seats - otherSeats < action.seats) {
     return {error: 'Інша група вже зайняла частину місць. Перевір доступну кількість.', status: 409};
   }
-  lobby.roster[person] = action.seats;
+  identities.slice(1).forEach(id => delete lobby.roster[id]);
+  lobby.roster[person] = account ? {size: action.seats, profile: account.profile} : action.seats;
   return {changed: true};
 }
 
-export async function lobbyBoard(request, store) {
-  const person = visitor(request);
+export async function lobbyBoard(request, store, account = null) {
+  const identities = [account?.id, visitor(request)].filter(Boolean);
   if (request.method !== 'GET' && request.method !== 'POST') return error('Метод не підтримується.', 405);
   try {
     const now = Date.now();
@@ -84,21 +90,21 @@ export async function lobbyBoard(request, store) {
       const snapshot = await store.getWithMetadata(key, {type: 'json', consistency: 'strong'});
       return {snapshot, items: (snapshot?.data ?? []).filter(item => item.expiresAt > now)};
     };
-    if (request.method === 'GET') return json({lobbies: publicLobbies((await read()).items, person)});
+    if (request.method === 'GET') return json({lobbies: publicLobbies((await read()).items, identities)});
     const origin = request.headers.get('Origin');
-    if (!person || (origin && origin !== new URL(request.url).origin)) return error('Онови сторінку й повтори дію.', 403);
+    if (!identities.length || (origin && origin !== new URL(request.url).origin)) return error('Онови сторінку й повтори дію.', 403);
     const body = await request.text();
     if (body.length > 2048) return error('Завеликі дані.', 413);
     let command;
     try { command = JSON.parse(body); } catch { return error('Некоректні дані.', 400); }
     for (let attempt = 0; attempt < 8; attempt++) {
       const {snapshot, items} = await read();
-      const result = mutate(items, command, person, now);
+      const result = mutate(items, command, identities, account, now);
       if (result.error) return error(result.error, result.status);
-      if (!result.changed) return json({lobbies: publicLobbies(items, person)});
+      if (!result.changed) return json({lobbies: publicLobbies(items, identities)});
       if (snapshot && !snapshot.etag) throw new Error('Missing lobby revision');
       const write = await store.setJSON(key, items, snapshot ? {onlyIfMatch: snapshot.etag} : {onlyIfNew: true});
-      if (write.modified) return json({lobbies: publicLobbies(items, person)});
+      if (write.modified) return json({lobbies: publicLobbies(items, identities)});
     }
     return error('Лобі одночасно оновлюють інші гравці. Спробуй ще раз.', 409);
   } catch (cause) {

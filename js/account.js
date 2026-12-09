@@ -1,0 +1,86 @@
+export let signedInProfile = null;
+const trigger = document.querySelector('#open-account');
+const dialog = document.querySelector('#account-dialog');
+const form = document.querySelector('#account-form');
+const status = document.querySelector('#account-status');
+const registration = document.querySelector('#register-fields');
+const submit = document.querySelector('#account-submit');
+const toggle = document.querySelector('#account-switch');
+const logout = document.querySelector('#account-logout');
+let registering = false;
+
+async function request(input) {
+  const response = await fetch('/api/account', {
+    method: input ? 'POST' : 'GET', cache: 'no-store',
+    headers: input ? {'Content-Type': 'application/json'} : {},
+    body: input ? JSON.stringify(input) : undefined,
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Акаунт тимчасово недоступний.');
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || 'Не вдалося виконати дію.');
+  return data.profile;
+}
+
+function setMode(next) {
+  registering = next;
+  registration.hidden = !next;
+  for (const field of ['nickname','steamId']) {
+    form.elements[field].required = next;
+    form.elements[field].disabled = !next;
+  }
+  form.elements.password.autocomplete = next ? 'new-password' : 'current-password';
+  submit.textContent = next ? 'Зареєструватися' : 'Увійти';
+  toggle.textContent = next ? 'Маю акаунт' : 'Створити акаунт';
+  status.textContent = '';
+}
+
+function update(value) {
+  signedInProfile = value;
+  trigger.textContent = value ? value.nickname : 'Увійти';
+  trigger.hidden = false;
+  form.hidden = Boolean(value);
+  document.querySelector('#account-profile').hidden = !value;
+  document.querySelector('#account-player').textContent = value ? value.nickname + ' · Steam ID: ' + value.steamId : '';
+  window.dispatchEvent(new Event('gaming-hub-profile'));
+}
+
+trigger.addEventListener('click', () => {
+  if (!signedInProfile) setMode(false);
+  else status.textContent = '';
+  dialog.showModal();
+});
+document.querySelector('#close-account').addEventListener('click', () => dialog.close());
+toggle.addEventListener('click', () => setMode(!registering));
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  submit.disabled = true;
+  toggle.disabled = true;
+  status.textContent = 'Зачекай…';
+  try {
+    const payload = Object.fromEntries(new FormData(form));
+    if (!registering) { delete payload.nickname; delete payload.steamId; }
+    update(await request({...payload, action: registering ? 'register' : 'login'}));
+    form.reset();
+    status.textContent = 'Ти увійшов у свій акаунт.';
+    logout.focus();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+    toggle.disabled = false;
+  }
+});
+logout.addEventListener('click', async () => {
+  logout.disabled = true;
+  try {
+    update(await request({action:'logout'}));
+    setMode(false);
+    status.textContent = 'Ти вийшов з акаунта.';
+    form.elements.username.focus();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally { logout.disabled = false; }
+});
+request().then(update).catch(() => { trigger.hidden = false; });

@@ -13,7 +13,7 @@ await build({
 });
 await writeFile(directory + '/lobbies.mjs', [
   "import handler from './bundled-handler.mjs';",
-  "export const config = {path: '/api/lobbies'};",
+  "export const config = {path: ['/api/lobbies', '/api/account', '/api/wiki']};",
   'export default handler;',
   ''
 ].join('\n'));

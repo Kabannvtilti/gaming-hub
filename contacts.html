@@ -21,6 +21,7 @@
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/theme.js"></script>
+  <script type="module" src="js/account.js"></script>
   <script type="module" src="js/feedback.js"></script>
 
 </head>
@@ -30,6 +31,7 @@
     <div class="shell header-inner">
       <a class="brand" href="index.html"><img src="assets/images/logo.svg" alt="" width="34" height="34">Gaming<span>Hub</span></a>
       <nav aria-label="Головна навігація"><a href="index.html">Головна</a><a href="lobbies.html">Лобі</a><a href="wiki.html">Wiki</a><a href="about.html">Про нас</a><a href="contacts.html" aria-current="page">Контакти</a></nav>
+      <button type="button" id="open-account" class="button secondary" hidden>Увійти</button>
       <button type="button" id="theme-toggle" class="theme" aria-label="Темна тема" aria-pressed="true" hidden><span aria-hidden="true">☾</span></button>
     </div>
   </header>
@@ -45,6 +47,21 @@
   <button class="button" type="submit" disabled>Надіслати</button><noscript><p>Для перевірки та надсилання потрібен JavaScript.</p></noscript>
   <p id="form-status" role="status" class="form-status" aria-live="polite"></p>
 </form></main>
+  <dialog id="account-dialog" class="panel lobby-dialog" aria-labelledby="account-title">
+    <div class="dialog-top"><h2 id="account-title">Акаунт Gaming Hub</h2><button id="close-account" class="lobby-cta" type="button" aria-label="Закрити акаунт">✕</button></div>
+    <form id="account-form" class="create-form" method="dialog">
+      <label>Логін <input name="username" autocomplete="username" minlength="3" maxlength="24" required></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+      <div id="register-fields" class="create-form" hidden>
+        <label>Нік <input name="nickname" autocomplete="nickname" minlength="2" maxlength="32"></label>
+        <label>SteamID64 <input name="steamId" inputmode="numeric" minlength="17" maxlength="17" pattern="[0-9]{17}"></label>
+        <p class="muted">Після запису у спільне лобі твій нік і Steam ID бачать інші гравці.</p>
+      </div>
+      <div class="dialog-actions"><button id="account-submit" class="button" type="submit">Увійти</button><button id="account-switch" class="lobby-cta" type="button">Створити акаунт</button></div>
+    </form>
+    <div id="account-profile" hidden><p id="account-player"></p><button class="button secondary mt-4" type="button" id="account-logout">Вийти</button></div>
+    <p id="account-status" class="board-notice" role="status"></p>
+  </dialog>
   <footer class="site-footer"><div class="shell"><strong>Gaming Hub</strong><span>Українська ігрова спільнота</span><a href="contacts.html">Зворотний зв’язок</a></div></footer>
 </body>
 </html>

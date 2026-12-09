@@ -3,31 +3,37 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {Readable} from 'node:stream';
 import {lobbyBoard} from './server/lobby-board.mjs';
+import {accountEndpoint, accountFrom} from './server/accounts.mjs';
+import {wikiSearch} from './server/wiki-search.mjs';
 
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.txt':'text/plain','.xml':'application/xml'};
 const port = Number(process.env.HUB_DEV_PORT || 4173);
-let boardData;
 let revision = 0;
 const localStore = {
-  async getWithMetadata() {
-    return boardData === undefined ? null : {data: structuredClone(boardData), etag: String(revision)};
+  data: new Map(),
+  async getWithMetadata(key) {
+    return structuredClone(this.data.get(key) ?? null);
   },
-  async setJSON(_, data, {onlyIfMatch, onlyIfNew}) {
-    if ((onlyIfNew && boardData !== undefined) || (onlyIfMatch && onlyIfMatch !== String(revision))) {
+  async setJSON(key, data, {onlyIfMatch, onlyIfNew}) {
+    const current = this.data.get(key);
+    if ((onlyIfNew && current) || (onlyIfMatch && onlyIfMatch !== current?.etag)) {
       return {modified: false};
     }
-    boardData = structuredClone(data);
-    revision++;
+    this.data.set(key, {data: structuredClone(data), etag: String(++revision)});
     return {modified: true};
-  }
+  },
+  async delete(key) { this.data.delete(key); }
 };
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://' + request.headers.host);
-  if (url.pathname === '/api/lobbies') {
+  if (['/api/lobbies', '/api/account', '/api/wiki'].includes(url.pathname)) {
     const options = {method: request.method, headers: request.headers};
     if (request.method === 'POST') Object.assign(options, {body: Readable.toWeb(request), duplex: 'half'});
-    const result = await lobbyBoard(new Request(url, options), localStore);
+    const input = new Request(url, options);
+    const result = url.pathname === '/api/account' ? await accountEndpoint(input, localStore, request.socket.remoteAddress)
+      : url.pathname === '/api/wiki' ? await wikiSearch(input)
+      : await lobbyBoard(input, localStore, await accountFrom(input, localStore));
     response.writeHead(result.status, Object.fromEntries(result.headers));
     response.end(Buffer.from(await result.arrayBuffer()));
     return;
